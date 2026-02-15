@@ -1,0 +1,125 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const productVariants = JSON.parse('<%- JSON.stringify(product.productVariants || []) %>');
+        let selectedOptions = {};
+        let selectedVariant = null;
+
+        window.selectOption = function (attrId, optId, optValue) {
+            const group = document.querySelector(`.attribute-group[data-attribute-id="${attrId}"]`);
+            if (!group) return;
+
+            // Update UI buttons
+            group.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white', 'shadow-xl', 'shadow-orange-500/20');
+                btn.classList.add('bg-gray-50', 'text-gray-600');
+            });
+
+            const selectedBtn = group.querySelector(`.option-btn[data-option-id="${optId}"]`);
+            if (selectedBtn) {
+                selectedBtn.classList.remove('bg-gray-50', 'text-gray-600');
+                selectedBtn.classList.add('bg-orange-600', 'text-white', 'shadow-xl', 'shadow-orange-500/20');
+            }
+
+            // Update selected label
+            const label = group.querySelector('.selected-value');
+            if (label) label.innerText = optValue;
+
+            selectedOptions[attrId] = parseInt(optId);
+            findMatchingVariant();
+        };
+
+        function findMatchingVariant() {
+            const numAttrs = document.querySelectorAll('.attribute-group').length;
+            if (Object.keys(selectedOptions).length < numAttrs) return;
+
+            selectedVariant = productVariants.find(v => {
+                return v.attributeOptions.every(opt => selectedOptions[opt.attributeId] === opt.id);
+            });
+
+            if (selectedVariant) {
+                updateUIWithVariant(selectedVariant);
+            }
+        }
+
+        function updateUIWithVariant(variant) {
+            const priceDisplay = document.querySelector('.text-5xl.font-black.text-orange-600');
+            if (priceDisplay && variant.price) {
+                priceDisplay.innerText = `$${parseFloat(variant.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+            }
+
+            // Update stock max
+            const input = document.getElementById('buyQty');
+            input.setAttribute('max', variant.qty);
+            if (parseInt(input.value) > variant.qty) input.value = variant.qty;
+            if (variant.qty === 0) input.value = 0;
+
+            // Highlight matching main image if available (not implemented currently in DB)
+        }
+
+        window.updateQty = function (val) {
+            const input = document.getElementById('buyQty');
+            let max = parseInt(input.getAttribute('max')) || 0;
+            let newVal = parseInt(input.value) + val;
+
+            if (newVal < 1 && max > 0) newVal = 1;
+            if (newVal > max) newVal = max;
+            if (max === 0) newVal = 0;
+
+            input.value = newVal;
+        };
+
+        window.handleAddToCart = async function (productId) {
+            const numAttrs = document.querySelectorAll('.attribute-group').length;
+            if (numAttrs > 0 && !selectedVariant) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Pick a variant!',
+                    text: 'Please select all options before adding to cart.',
+                    confirmButtonColor: '#f97316'
+                });
+                return;
+            }
+
+            const quantity = document.getElementById('buyQty').value;
+            const btn = document.querySelector('button[onclick^="handleAddToCart"]');
+            const originalContent = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const res = await axios.post('/cart/add', {
+                    productId,
+                    quantity,
+                    productVariantId: selectedVariant ? selectedVariant.id : null
+                });
+
+                if (res.data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Perfect!',
+                        text: 'Item added to your basket.',
+                        showCancelButton: true,
+                        confirmButtonText: 'View Cart',
+                        confirmButtonColor: '#f97316',
+                        cancelButtonText: 'Keep Browsing',
+                        customClass: { popup: 'rounded-[32px]', confirmButton: 'rounded-2xl', cancelButton: 'rounded-2xl font-black uppercase text-[10px]' }
+                    }).then((result) => {
+                        if (result.isConfirmed) window.location.href = '/cart';
+                    });
+                }
+            } catch (err) {
+                Swal.fire({ icon: 'error', title: 'Oops...', text: err.response?.data?.message || 'Error processing request.' });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        };
+
+        window.handleBuyNow = async function (productId) {
+            // Logic for direct checkout could be added here
+            await handleAddToCart(productId);
+            window.location.href = '/cart';
+        };
+    });
+</script>

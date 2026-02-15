@@ -1,0 +1,22 @@
+<% if (relatedProducts && relatedProducts.length> 0) { %>
+    <div class="mt-20">
+        <div class="flex items-center justify-between mb-10">
+            <h3 class="text-2xl font-black text-gray-900 italic tracking-tight">Related Collections <span
+                    class="text-orange-500 text-sm font-black not-italic ml-2 uppercase tracking-wide">Inspired
+                    Selection</span></h3>
+            <div class="flex gap-3">
+                <button
+                    class="w-12 h-12 rounded-2xl bg-white border border-gray-100 text-gray-400 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all shadow-sm"><i
+                        class="fas fa-chevron-left text-xs"></i></button>
+                <button
+                    class="w-12 h-12 rounded-2xl bg-white border border-gray-100 text-gray-400 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all shadow-sm"><i
+                        class="fas fa-chevron-right text-xs"></i></button>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+            <% relatedProducts.forEach(rp=> { %>
+                <%- include('../ProductCard', { p: rp }) %>
+                    <% }) %>
+        </div>
+    </div>
+    <% } %>

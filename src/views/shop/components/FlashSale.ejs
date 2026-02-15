@@ -1,0 +1,100 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20" id="flash-sale">
+    <div
+        class="p-8 md:p-12 rounded-[40px] bg-slate-900 border border-slate-800 shadow-2xl shadow-blue-500/10 overflow-hidden relative">
+        <!-- Abstract Background Effects -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-orange-600/10 rounded-full blur-[100px]"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px]"></div>
+
+        <div class="relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10">
+                <div class="flex flex-col md:flex-row md:items-center gap-8">
+                    <div>
+                        <h2 class="text-2xl font-semibold text-white tracking-tight mb-0.5">Time-Limited</h2>
+                        <p class="text-[11px] font-medium text-blue-400">Exclusive Store Offers</p>
+                    </div>
+
+                    <div class="h-10 w-px bg-white/10 hidden md:block"></div>
+
+                    <div class="flex items-center gap-4">
+                        <span class="text-white/40 text-[11px] font-medium uppercase tracking-wider">Ending In</span>
+                        <div class="flex gap-2">
+                            <div class="flex flex-col items-center">
+                                <span
+                                    class="bg-white/5 border border-white/10 text-white min-w-[36px] h-10 flex items-center justify-center rounded-xl font-semibold text-base shadow-inner">02</span>
+                            </div>
+                            <span class="text-white/20 font-medium self-center">:</span>
+                            <div class="flex flex-col items-center">
+                                <span
+                                    class="bg-white/5 border border-white/10 text-white min-w-[36px] h-10 flex items-center justify-center rounded-xl font-semibold text-base shadow-inner">45</span>
+                            </div>
+                            <span class="text-white/20 font-medium self-center">:</span>
+                            <div class="flex flex-col items-center">
+                                <span
+                                    class="bg-white/5 border border-white/10 text-white min-w-[36px] h-10 flex items-center justify-center rounded-xl font-semibold text-base shadow-inner">12</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="/shop?sortBy=price-low"
+                    class="px-6 py-3 bg-white/5 hover:bg-white/10 backdrop-blur-md text-white font-medium text-xs rounded-xl transition-all border border-white/10 group flex items-center gap-2">
+                    View All
+                    <i class="fas fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+
+            <!-- Products Horizontal Scroll -->
+            <div class="flex overflow-x-auto pb-4 gap-6 no-scrollbar snap-x">
+                <% products.filter(p=> p.comparePrice > p.price).slice(0, 8).forEach(p => { %>
+                    <div
+                        class="flex-shrink-0 w-52 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-3xl p-5 flex flex-col snap-start hover:bg-white/[0.08] transition-all group">
+                        <div
+                            class="relative aspect-square rounded-2xl overflow-hidden mb-5 bg-white/5 border border-white/5">
+                            <% if (p.images) { %>
+                                <% const imgUrl=p.images.split(',')[0]; %>
+                                    <img src="/uploads/products/<%= imgUrl %>"
+                                        class="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-700"
+                                        alt="<%= p.name %>" onerror="this.src='/assets/img/placeholder.png'">
+                                    <% } else if (p.image) { %>
+                                        <img src="/uploads/<%= p.image %>"
+                                            class="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-700"
+                                            alt="<%= p.name %>" onerror="this.src='/assets/img/placeholder.png'">
+                                        <% } else { %>
+                                            <div class="w-full h-full flex items-center justify-center text-white/10">
+                                                <i class="fas fa-image text-4xl"></i>
+                                            </div>
+                                            <% } %>
+                                                <div
+                                                    class="absolute top-3 right-3 bg-orange-600 text-white font-semibold text-[10px] px-2.5 py-1 rounded-lg shadow-lg">
+                                                    -<%= Math.round((1 - p.price/p.comparePrice) * 100) %>%
+                                                </div>
+                        </div>
+
+                        <h5 class="text-white font-medium text-sm line-clamp-1 mb-2">
+                            <%= p.name %>
+                        </h5>
+
+                        <div class="mt-auto">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="text-white font-semibold text-lg tracking-tight">$<%=
+                                        parseFloat(p.price).toFixed(2) %></span>
+                                <span class="text-white/20 line-through text-xs">$<%=
+                                        parseFloat(p.comparePrice).toFixed(2) %></span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                                    <div class="h-full bg-orange-600 rounded-full" style="width: 65%;"></div>
+                                </div>
+                                <div
+                                    class="flex justify-between text-[10px] font-medium text-white/30 uppercase tracking-wider">
+                                    <span>65% Sold Out</span>
+                                    <span class="text-orange-500">Only 5 Remaining</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+<div>
+    <!-- Header Matching Flutter Design -->
+    <!-- <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                <i class="fas fa-th-large text-orange-600 text-lg"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
+                Categories
+            </h3>
+        </div>
+
+        <a href="/categories"
+            class="group flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all">
+            <span class="text-sm font-semibold text-orange-600">View All</span>
+            <i
+                class="fas fa-chevron-right text-[10px] text-orange-600 group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+    </div> -->
+
+    <!-- Horizontal Categories List -->
+    <div class="flex overflow-x-auto gap-4 pb-4 no-scrollbar scroll-smooth">
+        <% if (locals.categories && categories.length> 0) { %>
+            <% categories.slice(0, 20).forEach(cat=> { %>
+                <a href="/?category=<%= cat.id %>"
+                    class="flex-shrink-0 w-28 h-36 rounded-2xl relative overflow-hidden group shadow-sm hover:shadow-md transition-all">
+
+                    <!-- Background Image -->
+                    <div class="absolute inset-0 bg-gray-100 dark:bg-gray-800">
+                        <% if (cat.imageUrl) { %>
+                            <img src="<%= cat.imageUrl %>" alt="<%= cat.name %>"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                onerror="this.src='https://ui-avatars.com/api/?name=<%= encodeURIComponent(cat.name) %>&background=f3f4f6&color=9ca3af&size=128'" />
+                            <% } else { %>
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <i class="fas fa-image text-gray-300 text-2xl"></i>
+                                </div>
+                                <% } %>
+                    </div>
+
+                    <!-- Gradient Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+
+                    <!-- Name -->
+                    <div class="absolute bottom-0 inset-x-0 p-3 text-center">
+                        <span class="text-[12px] font-bold text-white line-clamp-2 leading-tight drop-shadow-md">
+                            <%= cat.name %>
+                        </span>
+                    </div>
+                </a>
+                <% }) %>
+                    <% } %>
+    </div>
+</div>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+</style>

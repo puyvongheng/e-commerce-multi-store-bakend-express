@@ -1,0 +1,63 @@
+<% const _name=typeof name !=='undefined' ? name : '' ; const _id=typeof id !=='undefined' ? id : '' ; const
+    _options=typeof options !=='undefined' ? options : []; const _value=typeof value !=='undefined' ? value : '' ; const
+    _placeholder=typeof placeholder !=='undefined' ? placeholder : '' ; const _required=typeof required !=='undefined'
+    && required; const _onchange=typeof onchange !=='undefined' ? onchange : '' ; %>
+
+
+    <div class="relative">
+        <select name="<%= _name %>" id="<%= _id %>" <%=_required ? 'required' : '' %>
+            <%- _onchange ? `onchange="${_onchange}" ` : '' %>
+                class="w-full px-3 py-2 text-sm border rounded-full
+                bg-white dark:bg-gray-900
+                dark:text-white
+                border-gray-200 dark:border-gray-700
+                focus:ring-2 focus:ring-orange-500 focus:outline-none no-scrollbar"
+                >
+
+
+                <% if (_placeholder) { %>
+                    <option value="">
+                        <%= _placeholder %>
+                    </option>
+                    <% } %>
+
+                        <% _options.forEach(opt=> { %>
+                            <option value="<%= opt.value %>" <%=opt.value==_value ? 'selected' : '' %>
+                                >
+                                <%= opt.label %>
+                            </option>
+                            <% }) %>
+        </select>
+
+
+    </div>
+
+
+
+
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .custom-select-container .is-open.active-orange {
+            border-color: #f97316;
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
+        }
+
+        .custom-select-container .is-open.active-blue {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .custom-select-container .is-open.active-indigo {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+    </style>

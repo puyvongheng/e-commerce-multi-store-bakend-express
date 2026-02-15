@@ -1,0 +1,139 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">My Wishlist</h2>
+            <p class="text-gray-500 mt-1">
+                <% if(favorites && favorites.length> 0) { %>
+                    <%= favorites.length %> saved item(s)
+                        <% } else { %>
+                            Your wishlist is empty
+                            <% } %>
+            </p>
+        </div>
+        <a href="/shop"
+            class="hidden sm:flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+    </div>
+
+    <% if(favorites && favorites.length> 0) { %>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <% favorites.forEach(fav=> { %>
+                <% if(fav.product) { %>
+                    <div
+                        class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group h-full flex flex-col relative">
+                        <!-- Remove Button -->
+                        <button onclick="removeFromFavorites('<%= fav.product.id %>')"
+                            class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center shadow-sm transition-all"
+                            title="Remove from Wishlist">
+                            <i class="fas fa-times"></i>
+                        </button>
+
+                        <!-- Image -->
+                        <div class="relative aspect-square overflow-hidden bg-gray-50">
+                            <img src="/uploads/<%= fav.product.image || 'placeholder.png' %>"
+                                alt="<%= fav.product.name %>"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                onerror="this.src='/assets/img/placeholder.png'">
+
+                            <% if(fav.product.qty <=0) { %>
+                                <div
+                                    class="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span
+                                        class="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shadow-lg">Out
+                                        of Stock</span>
+                                </div>
+                                <% } %>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3
+                                class="font-bold text-gray-800 text-base mb-1 truncate leading-tight hover:text-blue-600 transition-colors">
+                                <a href="/shop/product/<%= fav.product.id %>">
+                                    <%= fav.product.name %>
+                                </a>
+                            </h3>
+
+                            <div class="mt-auto pt-4 flex items-end justify-between border-t border-gray-50">
+                                <div>
+                                    <span class="text-lg font-bold text-gray-900">$<%=
+                                            parseFloat(fav.product.price).toFixed(2) %></span>
+                                </div>
+                                <button onclick="moveToCart('<%= fav.product.id %>')"
+                                    class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all shadow-sm shadow-blue-500/20"
+                                    title="Move to Cart" <%=fav.product.qty <=0 ? 'disabled' : '' %>>
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+                        <% }) %>
+        </div>
+        <% } else { %>
+            <div class="bg-white rounded-3xl p-16 text-center shadow-sm border border-gray-100">
+                <div
+                    class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+                    <i class="far fa-heart text-4xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">No favorites yet</h3>
+                <p class="text-gray-500 max-w-md mx-auto mb-8">Save items you love to your wishlist to find them easily
+                    later.</p>
+                <a href="/shop"
+                    class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30">
+                    Browse Products
+                </a>
+            </div>
+            <% } %>
+</div>
+
+<script>
+    async function removeFromFavorites(productId) {
+        try {
+            const res = await axios.post(`/favorites/remove/${productId}`);
+            if (res.data.success) {
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: err.response?.data?.message || 'Failed to remove from wishlist',
+                customClass: { popup: 'rounded-2xl' }
+            });
+        }
+    }
+
+    async function moveToCart(productId) {
+        try {
+            // First add to cart
+            const addRes = await axios.post('/cart/add', { productId, quantity: 1 });
+            if (addRes.data.success) {
+                // Then remove from wishlist if successful
+                await axios.post(`/favorites/remove/${productId}`);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Moved to Cart!',
+                    text: 'Product has been moved to your cart.',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    customClass: { popup: 'rounded-2xl' }
+                }).then(() => {
+                    // Update badge
+                    const badge = document.getElementById('cartBadge');
+                    if (badge) badge.innerText = parseInt(badge.innerText || 0) + 1;
+                    location.reload();
+                });
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: err.response?.data?.message || 'Failed to move to cart',
+                customClass: { popup: 'rounded-2xl' }
+            });
+        }
+    }
+</script>

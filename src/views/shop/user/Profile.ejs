@@ -1,0 +1,319 @@
+<div
+    class="bg-[#F8F8FA] dark:bg-[#121212] min-h-screen pb-safe-bottom selection:bg-orange-100 selection:text-orange-600 font-sans">
+
+    <!-- Premium Header (Matching profile_header.dart) -->
+    <div class="max-w-4xl mx-auto px-6 pt-10 pb-8">
+        <div class="flex items-center justify-between mb-8 animate-in">
+            <div class="flex items-center gap-4">
+                <!-- Avatar -->
+                <div
+                    class="p-1 rounded-full border border-gray-100 dark:border-white/10 bg-white dark:bg-[#1E1E1E] shadow-sm">
+                    <div
+                        class="w-14 h-14 rounded-full bg-orange-100 dark:bg-orange-900/20 flex items-center justify-center overflow-hidden">
+                        <% if (user.avatar) { %>
+                            <img src="<%= user.avatar %>" alt="<%= user.name %>" class="w-full h-full object-cover" />
+                            <% } else { %>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-orange-600"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <% } %>
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <p class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">
+                        Welcome back</p>
+                    <h1
+                        class="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-tight italic uppercase">
+                        <%= user.name %>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="/favorites"
+                    class="p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-gray-100 dark:border-white/5 text-gray-600 dark:text-gray-400 hover:text-orange-600 transition-all shadow-sm active:scale-90">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
+                </a>
+                <a href="/settings"
+                    class="p-3 rounded-2xl bg-white dark:bg-[#1E1E1E] border border-gray-100 dark:border-white/5 text-gray-600 dark:text-gray-400 hover:text-orange-600 transition-all shadow-sm active:scale-90">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content (Slivers approach in HTML) -->
+        <div class="space-y-6">
+
+            <!-- 2. Orders Section -->
+            <div id="orders" class="animate-in" style="animation-delay: 100ms">
+                <%- include('./profile/RecentOrders') %>
+            </div>
+
+            <!-- 3. Wallet & Stats Section -->
+            <div class="animate-in" style="animation-delay: 200ms">
+                <%- include('./profile/Stats') %>
+            </div>
+
+            <!-- 4. Account Utilities (The "Grid" in many modern apps) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 animate-in" style="animation-delay: 300ms">
+                <% if(user.role==='admin' || user.role==='seller' ) { %>
+                    <a href="/admin/my-store"
+                        class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#1E1E1E] rounded-[24px] border border-gray-100 dark:border-white/5 active:scale-95 transition-all">
+                        <div
+                            class="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/20 flex items-center justify-center text-orange-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                                <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                                <path d="M2 7h20" />
+                                <path
+                                    d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7" />
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-tighter">My
+                            Store</span>
+                    </a>
+                    <% } %>
+
+                        <a href="/favorites"
+                            class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#1E1E1E] rounded-[24px] border border-gray-100 dark:border-white/5 active:scale-95 transition-all">
+                            <div
+                                class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/20 flex items-center justify-center text-rose-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-tighter">Wishlist</span>
+                        </a>
+
+                        <a href="/map"
+                            class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#1E1E1E] rounded-[24px] border border-gray-100 dark:border-white/5 active:scale-95 transition-all">
+                            <div
+                                class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-tighter">Store
+                                Map</span>
+                        </a>
+
+                        <button onclick="openTopUpModal()"
+                            class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#1E1E1E] rounded-[24px] border border-gray-100 dark:border-white/5 active:scale-95 transition-all">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                                    <line x1="2" x2="22" y1="10" y2="10" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-tighter">Top
+                                Up</span>
+                        </button>
+            </div>
+
+            <!-- 5. Utility Sections -->
+            <div class="space-y-6 animate-in" style="animation-delay: 400ms">
+                <div id="addresses" class="scroll-mt-24">
+                    <%- include('./profile/AddressBook') %>
+                </div>
+
+                <div id="overview" class="scroll-mt-24">
+                    <%- include('./profile/Info') %>
+                </div>
+            </div>
+
+            <!-- Logout Bottom -->
+            <div class="pt-4 pb-12 animate-in" style="animation-delay: 500ms">
+                <a href="/logout"
+                    class="flex items-center justify-center gap-2.5 w-full py-4 rounded-2xl bg-rose-500/5 border border-rose-500/10 text-rose-500 font-bold text-sm hover:bg-rose-500 hover:text-white transition-all active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" x2="9" y1="12" y2="12" />
+                    </svg>
+                    Sign Out
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Re-linking the addAddress function from original for functionality
+    function addAddress() {
+        Swal.fire({
+            title: '<i class="fas fa-map-marker-alt text-emerald-600"></i> Localize Hub',
+            html: `
+            <div class="space-y-4 text-left p-2">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Location Type</label>
+                    <div class="relative">
+                        <select id="swal-type" class="w-full px-4 py-3.5 bg-gray-50 border-2 border-transparent rounded-2xl text-sm font-bold text-gray-900 focus:outline-none focus:border-orange-500 transition-all appearance-none cursor-pointer">
+                            <option value="Home">Home Address</option>
+                            <option value="Office">Office / Work</option>
+                            <option value="Other">Other Location</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Street Landmark</label>
+                    <input id="swal-addr1" class="w-full px-4 py-3.5 bg-gray-50 border-2 border-transparent rounded-2xl text-sm font-bold text-gray-900 focus:outline-none focus:border-orange-500 transition-all placeholder:text-gray-300" placeholder="e.g. 123 Street, Apt 4B">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">City Hub</label>
+                        <input id="swal-city" class="w-full px-4 py-3.5 bg-gray-50 border-2 border-transparent rounded-2xl text-sm font-bold text-gray-900 focus:outline-none focus:border-orange-500 transition-all placeholder:text-gray-300" placeholder="Phnom Penh">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Zip Code</label>
+                        <input id="swal-postal" class="w-full px-4 py-3.5 bg-gray-50 border-2 border-transparent rounded-2xl text-sm font-bold text-gray-900 focus:outline-none focus:border-orange-500 transition-all placeholder:text-gray-300" placeholder="12000">
+                    </div>
+                </div>
+            </div>
+        `,
+            showCancelButton: true,
+            confirmButtonText: 'Initialize Address',
+            cancelButtonText: 'Abort',
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#f43f5e',
+            customClass: {
+                popup: 'rounded-[32px]',
+                confirmButton: 'rounded-xl font-bold uppercase text-[10px] tracking-widest px-8 py-3.5 mx-2 shadow-lg shadow-emerald-500/20',
+                cancelButton: 'rounded-xl font-bold uppercase text-[10px] tracking-widest px-8 py-3.5 mx-2 text-gray-400 hover:text-gray-600'
+            },
+            preConfirm: () => {
+                const type = document.getElementById('swal-type').value;
+                const addressLine1 = document.getElementById('swal-addr1').value;
+                const city = document.getElementById('swal-city').value;
+                const postalCode = document.getElementById('swal-postal').value;
+                const country = 'United States';
+
+                if (!addressLine1 || !city || !postalCode) {
+                    Swal.showValidationMessage('Security bypass failed: Fill all fields');
+                    return false;
+                }
+                return { type, addressLine1, city, postalCode, country }
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const res = await axios.post('/addresses/add', result.value);
+                    if (res.data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sync Successful',
+                            text: 'Address data is now live on your account profile.',
+                            confirmButtonColor: '#10b981',
+                            customClass: { popup: 'rounded-[32px]', confirmButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest' }
+                        }).then(() => location.reload());
+                    }
+                } catch (err) {
+                    Swal.fire('Error', 'Failed to synchronize hub data', 'error');
+                }
+            }
+        });
+    }
+
+
+    // KHQR Top Up Logic
+    function openTopUpModal() {
+        Swal.fire({
+            title: 'Top Up Wallet via KHQR',
+            html: `
+                <div id="khqr-modal-container" class="py-4">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">Enter top-up amount</p>
+                    <%- include('../../partials/payment/khqr-generator') %>
+                    <%- include('../../partials/payment/khqr-qr-box') %>
+
+                </div>
+            `,
+            showConfirmButton: false,
+            showCloseButton: true,
+            width: '800px',
+            customClass: {
+                popup: 'rounded-[40px]',
+                container: 'khqr-topup-swal'
+            },
+            didOpen: () => {
+                // Initialize the KHQR Service once modal is open
+                if (typeof KHQRService !== 'undefined') {
+                    KHQRService.init({
+                        merchantName: '<%= appName %> TopUp',
+                        currency: 'USD',
+                        generateUrl: '/wallet/topup/generate',
+                        statusUrl: '/wallet/topup/status'
+                    });
+                }
+            }
+        });
+    }
+
+    // Listen for successful payment
+    window.addEventListener('khqr-paid', (e) => {
+        console.log('Payment Success Event Received:', e.detail);
+        setTimeout(() => {
+            Swal.fire({
+                icon: 'success',
+                title: 'Balance Updated',
+                text: 'Your wallet has been topped up successfully!',
+                confirmButtonColor: '#f97316',
+                customClass: { popup: 'rounded-[32px]' }
+            }).then(() => {
+                window.location.reload();
+            });
+        }, 1500);
+    });
+</script>
+
+
+<!-- KHQR Dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<%- include('../../partials/payment/khqr-service') %>
+
+
+
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>

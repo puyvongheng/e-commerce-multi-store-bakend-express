@@ -1,0 +1,123 @@
+<div id="khqr-qr-box-container" class="relative hidden">
+    <div class="poster-wrapper select-none">
+        <div
+            class="poster-card bg-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-[22px] border border-gray-100">
+            <!-- Top Bank Logo Area -->
+            <div class="bg-[#D20000] p-4 flex justify-center">
+                <img src="/images/KHQR.webp" alt="KHQR Logo" class="h-10 w-auto object-contain" />
+            </div>
+
+            <!-- Header Slant Decoration -->
+            <div class="h-8 w-full relative overflow-hidden flex justify-end">
+                <div class="absolute right-0 top-0 h-16 w-16 bg-[#D20000] rotate-45 translate-x-1/2 -translate-y-1/2">
+                </div>
+            </div>
+
+            <!-- Merchant Info -->
+            <div class="px-8 pt-2 pb-4 text-left">
+                <div id="khqr-merchant-name" class="text-sm text-gray-500 uppercase font-bold tracking-tight mb-1">
+                    PUYVONG HENG</div>
+                <div class="flex items-baseline gap-2">
+                    <div id="khqr-amount" class="text-3xl font-black text-gray-900 leading-none">1.00</div>
+                    <div id="khqr-currency" class="text-lg font-bold text-gray-700">USD</div>
+                </div>
+            </div>
+
+            <!-- Dotted Separator -->
+            <div class="mx-6 my-4 border-b border-dashed border-gray-200"></div>
+
+            <!-- QR Code Area -->
+            <div class="flex flex-col items-center justify-center py-6 min-h-[260px] relative">
+                <div id="khqr-canvas-wrapper"
+                    class="p-4 bg-white rounded-2xl border border-gray-50 shadow-inner relative z-10">
+                    <div id="khqr-qrcode-display"></div>
+                    <!-- Center Icon Overlays -->
+                    <!-- <div
+                        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-1.5 rounded-xl shadow-sm">
+                        <img src="/images/USD.webp" alt="Currency" class="w-8 h-8 rounded-lg" id="khqr-currency-icon">
+                    </div> -->
+                </div>
+
+                <!-- Status Overlays -->
+                <div id="khqr-status-overlay"
+                    class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm hidden animate-fade-in">
+                    <div id="khqr-status-content" class="text-center p-6">
+                        <!-- Success View -->
+                        <div id="status-paid-view" class="hidden">
+                            <div
+                                class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-check-circle text-3xl"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-900 mb-1">Payment Successful!</h4>
+                            <p class="text-sm text-gray-500">Redirecting in a moment...</p>
+                        </div>
+                        <!-- Expired View -->
+                        <div id="status-expired-view" class="hidden">
+                            <div
+                                class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-clock text-3xl"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-900 mb-1">QR Expired</h4>
+                            <p class="text-sm text-gray-500 mb-4">This session has timed out.</p>
+                            <button onclick="KHQRService.refresh()"
+                                class="px-6 py-2 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 transition-colors">
+                                Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="khqr-loading-spinner"
+                    class="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[2px] z-10 hidden">
+                    <div
+                        class="animate-spin rounded-full h-12 w-12 border-4 border-orange-500 border-t-transparent shadow-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Powered By Branding -->
+            <div class="mt-auto py-4 px-8 text-left">
+                <div class="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Powered by</div>
+                <div class="text-xs font-black text-gray-400">KHQR Standard</div>
+            </div>
+        </div>
+
+        <!-- Decorative Glow Background -->
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-purple-500/20 rounded-full blur-[60px] -z-10"></div>
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/20 rounded-full blur-[60px] -z-10"></div>
+    </div>
+</div>
+
+<style>
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fade-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .poster-wrapper {
+        width: 340px;
+        margin: auto;
+        perspective: 1000px;
+    }
+
+    .poster-card {
+        height: 520px;
+        transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .poster-wrapper:hover .poster-card {
+        transform: translateY(-5px) rotateX(2deg);
+    }
+</style>

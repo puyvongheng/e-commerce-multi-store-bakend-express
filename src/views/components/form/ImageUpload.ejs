@@ -1,0 +1,102 @@
+<% const _id=typeof id !=='undefined' ? id : 'imageInput_' + Math.floor(Math.random() * 1000); const _name=typeof name
+    !=='undefined' ? name : 'image' ; const _hint=typeof hint !=='undefined' ? hint : '' ; const _value=typeof value
+    !=='undefined' ? value : '' ; const _previewId=_id + 'Preview' ; const _placeholderId=_id + 'Placeholder' ; const
+    _removeId=_id + 'Remove' ; %>
+
+    <div class="w-full">
+        <div class="group relative w-full h-32 bg-gray-50 dark:bg-gray-900/50 
+       border-2 border-dashed border-gray-200 dark:border-gray-700 
+       rounded-2xl overflow-hidden flex flex-col items-center 
+       justify-center transition-all duration-300 hover:border-orange-500/50
+       hover:bg-orange-50/5 dark:hover:bg-orange-500/5 cursor-pointer">
+
+            <!-- Preview image -->
+            <% if (_value) { %>
+                <img id="<%= _previewId %>"
+                    src="<%= _value.startsWith('http') || _value.startsWith('/') ? _value : '/uploads/' + _value %>"
+                    class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300" />
+                <% } else { %>
+                    <img id="<%= _previewId %>" src=""
+                        class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 hidden" />
+                    <% } %>
+
+                        <!-- Overlay on Hover -->
+                        <div id="<%= _id %>Overlay"
+                            class="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white <%= _value ? '' : 'hidden' %>">
+                            <i class="fas fa-camera text-xl mb-2"></i>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-white">ប្តូររូបភាព</span>
+                        </div>
+
+                        <!-- Placeholder -->
+                        <div id="<%= _placeholderId %>"
+                            class="flex flex-col items-center justify-center pointer-events-none transition-all duration-300 <%= _value ? 'hidden' : '' %>">
+                            <div
+                                class="w-12 h-12 mb-3 rounded-full bg-orange-50 dark:bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-cloud-upload-alt text-xl"></i>
+                            </div>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest group-hover:text-orange-500 transition-colors">
+                                ជ្រើសរើសរូបភាព
+                            </p>
+                        </div>
+
+                        <input type="file" id="<%= _id %>" name="<%= _name %>" accept="image/*"
+                            class="absolute inset-0 opacity-0 cursor-pointer z-10"
+                            onchange="handleImagePreview(this, '<%= _previewId %>', '<%= _placeholderId %>', '<%= _id %>Overlay', '<%= _removeId %>')" />
+
+                        <!-- Remove Button -->
+                        <button type="button" id="<%= _removeId %>"
+                            onclick="clearImagePreview(event, '<%= _id %>', '<%= _previewId %>', '<%= _placeholderId %>', '<%= _id %>Overlay', '<%= _removeId %>')"
+                            class="absolute top-2 right-2 w-7 h-7 bg-white/90 dark:bg-gray-800/90 backdrop-blur shadow-sm rounded-full flex items-center justify-center text-gray-400 hover:text-rose-500 hover:scale-110 transition-all z-20 <%= _value ? '' : 'hidden' %>">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+        </div>
+
+        <% if (_hint) { %>
+            <p class="mt-2 text-[10px] text-gray-400 dark:text-gray-500 text-center font-medium italic opacity-80">
+                <i class="fas fa-info-circle mr-1 opacity-50"></i>
+                <%= _hint %>
+            </p>
+            <% } %>
+    </div>
+
+    <script>
+        if (typeof handleImagePreview === 'undefined') {
+            window.handleImagePreview = function (input, previewId, placeholderId, overlayId, removeId) {
+                const preview = document.getElementById(previewId);
+                const placeholder = document.getElementById(placeholderId);
+                const overlay = document.getElementById(overlayId);
+                const removeBtn = document.getElementById(removeId);
+
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        if (overlay) overlay.classList.remove('hidden');
+                        if (removeBtn) removeBtn.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+
+            window.clearImagePreview = function (event, inputId, previewId, placeholderId, overlayId, removeId) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const input = document.getElementById(inputId);
+                const preview = document.getElementById(previewId);
+                const placeholder = document.getElementById(placeholderId);
+                const overlay = document.getElementById(overlayId);
+                const removeBtn = document.getElementById(removeId);
+
+                input.value = '';
+                preview.src = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                if (overlay) overlay.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.add('hidden');
+            };
+        }
+    </script>

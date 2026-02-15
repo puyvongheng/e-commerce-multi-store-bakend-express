@@ -1,0 +1,363 @@
+<div class="space-y-8">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <%- include('../../components/SectionHeader/SectionHeader', { title: 'ប្រភេទផលិតផល' ,
+            description: 'គ្រប់គ្រង និងរៀបចំចំណាត់ថ្នាក់ទំនិញរបស់អ្នក' }) %>
+
+            <%- include('../../components/Button/Button', { label: 'បន្ថែមប្រភេទផលិតផលថ្មី' , type: 'primary' ,
+                size: 'md' , icon: 'fa fa-plus' , onclick: "openModal('createModal')" }) %>
+    </div>
+
+
+    <!-- Category Table -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr
+                        class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider border-b border-gray-50 dark:border-gray-700">
+                        <th class="px-8 py-5">ល.រ</th>
+                        <th class="px-6 py-5 text-center">រូបភាព</th>
+                        <th class="px-6 py-5">ឈ្មោះប្រភេទផលិតផល</th>
+                        <th class="px-6 py-5">ប្រភេទផលិតផលមេ</th>
+                        <th class="px-8 py-5 text-right">សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                    <% categories.forEach((c, index)=> { %>
+                        <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                            <td class="px-8 py-5">
+                                <span class="text-xs font-medium text-gray-400">#<%= index + 1 %></span>
+                            </td>
+
+                            <td class="px-6 py-5">
+                                <div class="flex justify-center">
+                                    <div
+                                        class="w-12 h-12 rounded-xl bg-gray-50 dark:bg-gray-900 p-1 border border-gray-100 dark:border-gray-700 group-hover:scale-105 transition-transform duration-300">
+                                        <% if(c.image) { %>
+                                            <img src="<%= c.image && (c.image.startsWith('http') || c.image.startsWith('https')) ? c.image : '/uploads/categories/' + c.image %>"
+                                                class="w-full h-full object-contain rounded-lg">
+                                            <% } else { %>
+                                                <div
+                                                    class="w-full h-full flex items-center justify-center text-gray-200">
+                                                    <i class="fas fa-image text-lg"></i>
+                                                </div>
+                                                <% } %>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-5 text-sm font-semibold text-gray-900 dark:text-white">
+                                <%= c.name %>
+                            </td>
+
+                            <td class="px-6 py-5">
+                                <% if(c.parent) { %>
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 text-[10px] font-medium rounded-md border border-orange-100 dark:border-orange-900/50">
+                                        <i class="fas fa-link mr-1.5 text-[8px] opacity-70"></i>
+                                        <%= c.parent.name %>
+                                    </span>
+
+                                    <% } else { %>
+                                        <span
+                                            class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider">មេ
+                                            (Root)</span>
+                                        <% } %>
+
+                            </td>
+
+
+
+                            <td class="px-8 py-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+
+                                    <%- include('../../components/Button/Button_edit', { onclick: "openEditModal(this)"
+                                        , id: c.id, name: c.name, parentId: c.parentId , }) %>
+                                        <%- include('../../components/Button/button_delete', {
+                                            onclick: "deleteCategory(this)" , id: c.id }) %>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+
+                            <% if(categories.length===0) { %>
+                                <tr>
+                                    <td colspan="6" class="px-10 py-20 text-center">
+                                        <div
+                                            class="w-16 h-16 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                                            <i class="fas fa-layer-group text-2xl text-gray-200"></i>
+                                        </div>
+                                        <h4 class="text-base font-semibold text-gray-900 dark:text-white mb-1">
+                                            មិនទាន់មានប្រភេទផលិតផល</h4>
+                                        <p class="text-xs text-gray-400">ចាប់ផ្តើមដោយការបង្កើតប្រភេទផលិតផលដំបូងរបស់អ្នក។
+                                        </p>
+                                    </td>
+                                </tr>
+                                <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal Create -->
+<div id="createModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen  ">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('createModal')"></div>
+
+
+
+        <div
+            class="relative bg-white dark:bg-gray-800 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all w-full max-w-lg border border-gray-100 dark:border-gray-700">
+
+            <div class="p-8">
+
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">បង្កើតប្រភេទថ្មី</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">បញ្ចូលព័ត៌មានលម្អិតខាងក្រោម</p>
+                    </div>
+
+
+                    <button onclick="closeModal('createModal')"
+                        class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-colors">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+
+
+
+                </div>
+
+
+
+
+                <form id="createForm" enctype="multipart/form-data" class="space-y-5 ">
+
+
+                    <div>
+                        <%- include('../../components/form/Label', { text: 'ឈ្មោះប្រភេទ (Name)' }) %>
+                            <%- include('../../components/form/input', { type: 'text' , name: 'name' ,
+                                placeholder: 'ឧ. គ្រឿងអេឡិចត្រូនិច' , value: '' }) %>
+                    </div>
+
+                    <div>
+                        <% - include('../../components/form/Label', { text: 'ស្ថិតក្រោមប្រភេទ' }) %>
+                            <%- include('../../components/form/Select', { name: 'parentId' , placeholder: 'ជាប្រភេទធំ' ,
+                                value: '' , options: categories .filter(cat=> !cat.parentId)
+                                .map(cat => ({
+                                value: cat.id,
+                                label: cat.name
+                                }))
+                                }) %>
+                    </div>
+                    <div>
+                        <% - include('../../components/form/Label', { text: 'រូបភាពតំណាង' }) %>
+                            <%- include('../../components/form/ImageUpload', { id: 'createImage' , name: 'image' ,
+                                hint: 'ជ្រើសរើសរូបភាព' }) %>
+                    </div>
+                    <div>
+
+
+                    </div>
+
+                    <div class="pt-4 flex gap-3">
+
+                        <%- include('../../components/Button/button_cancel', { onclick: "closeModal('createModal')" })
+                            %>
+
+                            <button type="submit" id="createBtn"
+                                class="flex-1 py-3 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-600 dark:hover:bg-orange-500 dark:hover:text-white transition-all shadow-sm active:scale-95">
+                                បង្កើត
+                            </button>
+
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal Edit -->
+<div id="editModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeModal('editModal')">
+        </div>
+        <div
+            class="relative bg-white dark:bg-gray-800 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all w-full max-w-md border border-gray-100 dark:border-gray-700">
+            <div class="p-8">
+
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">កែប្រែទិន្នន័យ</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">កែសម្រួលព័ត៌មានប្រភេទ</p>
+                    </div>
+                    <button onclick="closeModal('editModal')"
+                        class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-colors">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                </div>
+
+
+                <form id="editForm" enctype="multipart/form-data" class="space-y-5">
+                    <input type="hidden" id="editId" name="id">
+                    <div>
+                        <%- include('../../components/form/Label', { text: 'ឈ្មោះប្រភេទ' }) %>
+                            <%- include('../../components/form/Input', { type: 'text' , name: 'name' , value: '' ,
+                                id: 'editName' , placeholder: 'ឈ្មោះប្រភេទ' }) %>
+                    </div>
+
+                    <div>
+                        <%- include('../../components/form/Label', { text: 'ស្ថិតក្រោមប្រភេទ' }) %>
+
+                            <%- include('../../components/form/Select', { id: 'editParent' , name: 'parentId' ,
+                                value: '' , options: categories.map(cat=> ({
+                                value: cat.id,
+                                label: cat.name
+                                }))
+                                }) %>
+
+
+
+
+                    </div>
+
+                    <div>
+                        <%- include('../../components/form/Label', { text: 'ប្តូររូបភាព' }) %>
+                            <%- include('../../components/form/ImageUpload', { id: 'editImage' , name: 'image' ,
+                                hint: 'ទុកចោល ប្រសិនបើមិនចង់ប្តូរ' }) %>
+                    </div>
+
+
+                    <div class="pt-4 flex gap-3">
+                        <%- include('../../components/Button/button_cancel', { onclick: "closeModal('editModal')" }) %>
+                            <button type="submit"
+                                class="flex-1 py-3 bg-orange-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-700 transition-all shadow-sm active:scale-[0.98]">
+                                រក្សាទុក
+                            </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const showToast = (icon, title) => {
+        const isDark = document.documentElement.classList.contains('dark');
+        Swal.fire({
+            icon, title, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true,
+            background: isDark ? '#1f2937' : '#ffffff', color: isDark ? '#ffffff' : '#111827',
+            customClass: { popup: 'rounded-xl shadow-xl border' + (isDark ? ' border-gray-700' : ' border-gray-100') }
+        });
+    };
+
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function openEditModal(btn) {
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const parentId = btn.getAttribute('data-parent') || '';
+
+        // Find image for this category from the table row
+        const row = btn.closest('tr');
+        const img = row.querySelector('img');
+        const imageUrl = img ? img.getAttribute('src') : '';
+
+        document.getElementById('editId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editParent').value = parentId;
+
+        // Reset and set image preview for the modern component
+        const preview = document.getElementById('editImagePreview');
+        const placeholder = document.getElementById('editImagePlaceholder');
+        const overlay = document.getElementById('editImageOverlay');
+        const removeBtn = document.getElementById('editImageRemove');
+        const input = document.getElementById('editImage');
+
+        if (input) input.value = '';
+
+        if (imageUrl && !imageUrl.includes('placeholder')) {
+            if (preview) { preview.src = imageUrl; preview.classList.remove('hidden'); }
+            if (placeholder) placeholder.classList.add('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+            if (removeBtn) removeBtn.classList.remove('hidden');
+        } else {
+            if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+            if (placeholder) placeholder.classList.remove('hidden');
+            if (overlay) overlay.classList.add('hidden');
+            if (removeBtn) removeBtn.classList.add('hidden');
+        }
+
+        openModal('editModal');
+    }
+
+    const handleRequest = async (url, method, data, successMsg, btnElement = null) => {
+        let originalText = "";
+        if (btnElement) {
+            originalText = btnElement.innerHTML;
+            btnElement.disabled = true;
+            btnElement.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> រង់ចាំ...';
+        }
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await axios({ method, url, data, headers: { 'X-CSRF-Token': csrfToken } });
+
+            if (res.data && res.data.success !== false) {
+                showToast('success', successMsg);
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                throw new Error(res.data.message || "មានកំហុសបច្ចេកទេស");
+            }
+        } catch (err) {
+            const msg = err.response?.data?.errors?.[0]?.msg || err.response?.data?.message || err.message || "បណ្តាញមានបញ្ហា";
+            Swal.fire({
+                icon: 'error', title: 'ប្រតិបត្តិការមិនជោគជ័យ', text: msg, confirmButtonColor: '#f97316',
+                customClass: { popup: 'rounded-2xl', confirmButton: 'rounded-xl px-8 py-2' }
+            });
+        } finally {
+            if (btnElement) { btnElement.disabled = false; btnElement.innerHTML = originalText; }
+        }
+    };
+
+    document.getElementById("createForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await handleRequest("/admin/categories/create", "POST", new FormData(e.target), "បង្កើតប្រភេទដោយជោគជ័យ", document.getElementById("createBtn"));
+    });
+
+    document.getElementById("editForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editId").value;
+        await handleRequest(`/admin/categories/edit/${id}`, "POST", new FormData(e.target), "កែប្រែដោយជោគជ័យ", e.submitter);
+    });
+
+    function deleteCategory(btn) {
+        const id = btn.getAttribute('data-id');
+
+        Swal.fire({
+            title: "បញ្ជាក់ការលុប", text: "តើអ្នកប្រាកដថាចង់លុបប្រភេទនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។",
+            icon: "warning", showCancelButton: true, confirmButtonColor: '#f43f5e', confirmButtonText: "លុបចោល", cancelButtonText: "បោះបង់",
+            customClass: { popup: 'rounded-2xl', confirmButton: 'rounded-xl px-6 py-2', cancelButton: 'rounded-xl px-6 py-2' }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                await handleRequest(`/admin/categories/delete/${id}`, "POST", {}, "លុបបានជោគជ័យ");
+            }
+        });
+    }
+</script>

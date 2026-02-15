@@ -1,0 +1,42 @@
+<!-- Theme Toggle Button -->
+<button onclick="toggleTheme()" class=" bottom-6 right-6 z-[100]
+         h-10 w-10 rounded-full
+         flex items-center justify-center
+         transition-all duration-300
+         hover:scale-105 active:scale-95">
+
+    <i id="theme-icon" class="fas fa-sun text-amber-500 text-lg
+            transition-transform duration-500">
+    </i>
+</button>
+
+<script>
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        const isDark = savedTheme
+            ? savedTheme === 'dark'
+            : prefersDark;
+
+        applyTheme(isDark);
+    }
+
+    function toggleTheme() {
+        const isDark = !document.documentElement.classList.contains('dark');
+        applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+        const icon = document.getElementById('theme-icon');
+
+        document.documentElement.classList.toggle('dark', isDark);
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+        icon.className = isDark
+            ? 'fas fa-moon text-blue-400 text-lg rotate-[360deg] transition-all duration-500'
+            : 'fas fa-sun text-amber-500 text-lg rotate-0 transition-all duration-500';
+    }
+
+    document.addEventListener('DOMContentLoaded', initTheme);
+</script>

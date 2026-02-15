@@ -1,0 +1,614 @@
+<div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+
+        <%- include('../../components/SectionHeader/SectionHeader', { title: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់' ,
+            description: '  គ្រប់គ្រងគណនីអតិថិជន និងបុគ្គលិកនៅក្នុងប្រព័ន្ធ' }) %>
+
+
+
+            <div class="flex items-center gap-4">
+                <button onclick="openModal('createModal')"
+                    class="bg-gray-900 dark:bg-white dark:text-gray-900 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-blue-600 dark:hover:bg-blue-600 dark:hover:text-white transition-all shadow-sm flex items-center gap-2 group">
+                    <i class="fas fa-user-plus text-[10px]"></i> បង្កើតគណនីថ្មី
+                </button>
+            </div>
+    </div>
+
+    <!-- Filters & Toolbar -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-2 border border-gray-300 dark:border-gray-700 shadow-sm">
+        <form action="/admin/users" method="GET" id="filterForm" class="flex flex-wrap items-center gap-2">
+            <!-- Search -->
+            <div
+                class="flex-grow flex items-center bg-gray-50/50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 group focus-within:border-blue-500/50 transition-all duration-300 w-full md:w-auto">
+                <i class="fas fa-search text-gray-400 group-focus-within:text-blue-500 mr-3 text-xs"></i>
+                <input type="text" name="search" value="<%= query.search || '' %>" placeholder="ស្វែងរកអត្តសញ្ញាណ..."
+                    class="bg-transparent border-none text-xs font-medium outline-none ring-0 w-full text-gray-900 dark:text-white placeholder:text-gray-400">
+            </div>
+
+
+            <!-- Role Filter -->
+            <div class="relative">
+                <select name="role" onchange="this.form.submit()"
+                    class="appearance-none pl-4 pr-10 py-2.5 bg-gray-50/50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 cursor-pointer hover:border-blue-500 transition-all focus:outline-none min-w-[140px]">
+                    <option value="all" <%=query.role==='all' ? 'selected' : '' %>>តួនាទីទាំងអស់</option>
+                    <option value="admin" <%=query.role==='admin' ? 'selected' : '' %>>អ្នកគ្រប់គ្រង</option>
+                    <option value="seller" <%=query.role==='seller' ? 'selected' : '' %>>អ្នកលក់</option>
+                    <option value="customer" <%=query.role==='customer' ? 'selected' : '' %>>អតិថិជន</option>
+                </select>
+            </div>
+
+
+
+            <!-- Status Filter -->
+            <div class="relative">
+                <select name="status" onchange="this.form.submit()"
+                    class="appearance-none pl-4 pr-10 py-2.5 bg-gray-50/50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 cursor-pointer hover:border-blue-500 transition-all focus:outline-none min-w-[140px]">
+                    <option value="all" <%=query.status==='all' ? 'selected' : '' %>>ស្ថានភាពទាំងអស់</option>
+                    <option value="active" <%=query.status==='active' ? 'selected' : '' %>>សកម្ម</option>
+                    <option value="inactive" <%=query.status==='inactive' ? 'selected' : '' %>>អសកម្ម</option>
+                </select>
+            </div>
+
+            <!-- Reset -->
+            <% if (query.search || query.role || query.status || query.sort) { %>
+                <a href="/admin/users"
+                    class="flex items-center justify-center w-10 h-10 bg-rose-50 dark:bg-rose-950/30 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white transition-all shadow-sm">
+                    <i class="fas fa-times text-xs"></i>
+                </a>
+                <% } %>
+        </form>
+    </div>
+
+    <!-- Users Portal View -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-300 dark:border-gray-700 overflow-hidden">
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left">
+                <thead>
+                    <tr
+                        class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold border-b border-gray-300 dark:border-gray-700 uppercase tracking-wider">
+                        <th class="px-8 py-6">អត្តសញ្ញាណ / ទំនាក់ទំនង</th>
+                        <th class="px-6 py-6">កម្រិតសិទ្ធិ</th>
+                        <th class="px-6 py-6">ស្ថានភាព</th>
+                        <th class="px-6 py-6">ហាង (Store)</th>
+                        <th class="px-6 py-6">ការផ្ទៀងផ្ទាត់</th>
+                        <th class="px-8 py-6 text-right">សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300 dark:divide-gray-700">
+                    <% users.forEach((user, index)=> { %>
+                        <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                            <td class="px-8 py-5">
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-11 h-11 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-800 p-1 flex-shrink-0 transition-transform group-hover:scale-105">
+                                        <% if(user.avatar) { %>
+                                            <img src="/uploads/avatars/<%= user.avatar %>"
+                                                class="w-full h-full object-cover rounded-lg">
+                                            <% } else { %>
+                                                <div
+                                                    class="w-full h-full flex items-center justify-center bg-white dark:bg-gray-800 text-gray-300 rounded-lg">
+                                                    <i class="fas fa-user text-base"></i>
+                                                </div>
+                                                <% } %>
+                                    </div>
+                                    <div class="max-w-[180px]">
+                                        <p
+                                            class="text-xs font-bold text-gray-900 dark:text-white leading-tight mb-1 truncate">
+                                            <%= user.name %>
+                                        </p>
+                                        <p class="text-[10px] text-gray-400 font-semibold truncate">
+                                            <%= user.email %>
+                                        </p>
+                                        <p class="text-[9px] text-gray-400 font-medium mt-0.5">
+                                            <%= user.phone || 'គ្មានលេខទូរស័ព្ទ' %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-5">
+                                <% let rC='gray' ; if(user.role==='admin' ) rC='rose' ; if(user.role==='seller' )
+                                    rC='orange' ; if(user.role==='customer' ) rC='blue' ; %>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-<%= rC %>-50 dark:bg-<%= rC %>-950/30 text-<%= rC %>-600 dark:text-<%= rC %>-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-<%= rC %>-100 dark:border-<%= rC %>-900/50">
+                                        <span class="w-1 h-1 rounded-full bg-current"></span>
+                                        <%= user.role %>
+                                    </span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-1.5 h-1.5 rounded-full <%= user.isActive ? 'bg-emerald-500 shadow-sm' : 'bg-gray-300 dark:bg-gray-600' %>">
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                                        <%= user.isActive ? 'សកម្ម' : 'អសកម្ម' %>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-5">
+                                <% if (user.store) { %>
+                                    <div class="flex flex-col">
+                                        <span
+                                            class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 italic mb-1">
+                                            <%= user.store.name %>
+                                        </span>
+                                        <button disabled
+                                            class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-400 text-[9px] font-bold uppercase rounded-lg cursor-not-allowed opacity-60">
+                                            មានហាងរួចហើយ
+                                        </button>
+                                    </div>
+                                    <% } else { %>
+                                        <button
+                                            onclick="openCreateStoreModal('<%= user.id %>', '<%= user.name %>', '<%= user.email %>')"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 text-[9px] font-bold uppercase tracking-wider rounded-lg border border-orange-100 dark:border-orange-900/50 hover:bg-orange-600 hover:text-white transition-all active:scale-95">
+                                            <i class="fas fa-plus-circle text-[8px]"></i> បង្កើតហាង
+                                        </button>
+                                        <% } %>
+                            </td>
+                            <td class="px-6 py-5">
+                                <div class="flex items-center gap-2 text-[10px] font-bold">
+                                    <i
+                                        class="fas <%= user.emailVerified ? 'fa-check-circle text-emerald-500' : 'fa-hourglass-half text-amber-500' %> text-xs"></i>
+                                    <span class="<%= user.emailVerified ? 'text-emerald-600' : 'text-amber-600' %>">
+                                        <%= user.emailVerified ? 'ផ្ទៀងផ្ទាត់រួច' : 'រង់ចាំ' %>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button onclick="openEditModal(this)" data-id="<%= user.id %>"
+                                        data-name="<%= user.name %>" data-email="<%= user.email %>"
+                                        data-phone="<%= user.phone %>" data-role="<%= user.role %>"
+                                        data-isactive="<%= user.isActive %>"
+                                        class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-blue-500 transition-all flex items-center justify-center">
+                                        <i class="fas fa-pen text-[9px]"></i>
+                                    </button>
+                                    <button onclick="deleteUser('<%= user.id %>')"
+                                        class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-rose-500 transition-all flex items-center justify-center">
+                                        <i class="fas fa-trash text-[9px]"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+
+                            <% if(users.length===0) { %>
+                                <tr>
+                                    <td colspan="5" class="py-24 text-center">
+                                        <div
+                                            class="w-14 h-14 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200 dark:text-gray-700">
+                                            <i class="fas fa-user-slash text-xl"></i>
+                                        </div>
+                                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">
+                                            រកមិនឃើញអត្តសញ្ញាណឡើយ</p>
+                                    </td>
+                                </tr>
+                                <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+            class="px-8 py-6 border-t border-gray-300 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                ទំព័រទី <span class="text-gray-900 dark:text-white font-bold">
+                    <%= currentPage %>
+                </span> នៃ <%= totalPages %>
+            </p>
+
+            <div class="flex items-center gap-2">
+                <% if(currentPage> 1) { const prevQ = {...query, page: currentPage - 1}; const prevU = '/admin/users?' +
+                    new URLSearchParams(prevQ).toString(); %>
+                    <a href="<%= prevU %>"
+                        class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-[11px] font-bold text-gray-500 hover:text-blue-600 hover:border-blue-500 transition-all shadow-sm">
+                        ថយក្រោយ
+                    </a>
+                    <% } %>
+
+                        <% if(currentPage < totalPages) { const nextQ={...query, page: parseInt(currentPage) + 1}; const
+                            nextU='/admin/users?' + new URLSearchParams(nextQ).toString(); %>
+                            <a href="<%= nextU %>"
+                                class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-[11px] font-bold text-gray-500 hover:text-blue-600 hover:border-blue-500 transition-all shadow-sm">
+                                បន្ទាប់
+                            </a>
+                            <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div id="createModal" class="fixed inset-0 z-[100] hidden">
+    <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeModal('createModal')">
+    </div>
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div
+                class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all max-w-xl w-full border border-gray-300 dark:border-gray-800">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">បង្កើតគណនីថ្មី</h3>
+                            <p class="text-xs text-gray-500 mt-2 font-medium">
+                                បំពេញព័ត៌មានអត្តសញ្ញាណសម្រាប់ការចូលប្រើប្រាស់</p>
+                        </div>
+                        <button onclick="closeModal('createModal')"
+                            class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                            <i class="fas fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <form id="createForm" class="space-y-6">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ឈ្មោះពេញ</label>
+                                <input type="text" name="name" required
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                                    placeholder="ឧទាហរណ៍៖ ចាន់ ធី">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">អាសយដ្ឋានអ៊ីមែល</label>
+                                <input type="email" name="email" required
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                                    placeholder="example@gmail.com">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ពាក្យសម្ងាត់</label>
+                                <input type="password" name="password" required
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                                    placeholder="••••••••">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">លេខទូរស័ព្ទ</label>
+                                <input type="text" name="phone"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none"
+                                    placeholder="012 345 678">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">តួនាទី
+                                    (Role)</label>
+                                <select name="role"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none appearance-none cursor-pointer">
+                                    <option value="customer">អតិថិជន (Customer)</option>
+                                    <option value="seller">អ្នកលក់ (Seller)</option>
+                                    <option value="admin">អ្នកគ្រប់គ្រង (Admin)</option>
+                                </select>
+                            </div>
+                            <div
+                                class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl">
+                                <span
+                                    class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">ស្ថានភាពសកម្ម</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" name="isActive" class="sr-only peer" checked>
+                                    <div
+                                        class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 shadow-sm">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 pt-4">
+                            <button type="button" onclick="closeModal('createModal')"
+                                class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                            <button type="submit"
+                                class="flex-1 py-3.5 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-blue-600 dark:hover:bg-blue-600 dark:hover:text-white transition-all shadow-sm active:scale-95">បញ្ជាក់ការបង្កើត</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 z-[100] hidden">
+    <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeModal('editModal')">
+    </div>
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div
+                class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all max-w-xl w-full border border-gray-300 dark:border-gray-800">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">កែប្រែព័ត៌មាន</h3>
+                            <p class="text-xs text-gray-500 mt-2 font-medium">កែប្រែទិន្នន័យអត្តសញ្ញាណដែលបានជ្រើសរើស</p>
+                        </div>
+                        <button onclick="closeModal('editModal')"
+                            class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                            <i class="fas fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <form id="editForm" class="space-y-6">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" id="editUserId" name="id">
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ឈ្មោះពេញ</label>
+                                <input type="text" id="editName" name="name" required
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">អ៊ីមែល</label>
+                                <input type="email" id="editEmail" name="email" required
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ពាក្យសម្ងាត់ថ្មី</label>
+                                <input type="password" name="password"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none"
+                                    placeholder="ទុកទំនេរប្រសិនបើមិនប្តូរ">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">លេខទូរស័ព្ទ</label>
+                                <input type="text" id="editPhone" name="phone"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">តួនាទី
+                                    (Role)</label>
+                                <select id="editRole" name="role"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none appearance-none cursor-pointer">
+                                    <option value="customer">អតិថិជន (Customer)</option>
+                                    <option value="seller">អ្នកលក់ (Seller)</option>
+                                    <option value="admin">អ្នកគ្រប់គ្រង (Admin)</option>
+                                </select>
+                            </div>
+                            <div
+                                class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl">
+                                <span
+                                    class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">ស្ថានភាពសកម្ម</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="editIsActive" name="isActive" class="sr-only peer">
+                                    <div
+                                        class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 shadow-sm">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 pt-4">
+                            <button type="button" onclick="closeModal('editModal')"
+                                class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                            <button type="submit"
+                                class="flex-1 py-3.5 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-blue-600 dark:hover:bg-blue-600 dark:hover:text-white transition-all shadow-sm active:scale-95">រក្សាទុក</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Store Modal -->
+<div id="createStoreModal" class="fixed inset-0 z-[100] hidden">
+    <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+        onclick="closeModal('createStoreModal')">
+    </div>
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div
+                class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all max-w-md w-full border border-gray-300 dark:border-gray-800">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">បង្កើតហាងថ្មី</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 font-medium italic">សម្រាប់អ្នកប្រើប្រាស់៖ <span
+                                    id="storeUserName" class="text-orange-600 font-bold"></span></p>
+                        </div>
+                        <button onclick="closeModal('createStoreModal')"
+                            class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                            <i class="fas fa-times text-base"></i>
+                        </button>
+                    </div>
+
+                    <form id="createStoreForm" class="space-y-5">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" id="storeUserId" name="userId">
+                        <input type="hidden" id="storeUserEmail">
+
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ឈ្មោះហាង</label>
+                            <input type="text" name="name" required
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all outline-none"
+                                placeholder="ឧទាហរណ៍៖ ហាងលក់ទំនិញទូទៅ">
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">អាសយដ្ឋាន</label>
+                            <textarea name="address" rows="2"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none resize-none"
+                                placeholder="បញ្ជាក់ទីតាំងហាង..."></textarea>
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit"
+                                class="w-full py-4 bg-orange-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-700 transition-all shadow-lg shadow-orange-600/20 active:scale-95">
+                                បង្កើតហាងឥឡូវនេះ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) {
+            el.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            el.querySelector('.relative').classList.add('animate-in', 'zoom-in-95', 'duration-300');
+        }
+    }
+
+    function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) {
+            el.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        try {
+            const res = await axios.post('/admin/users/create', formData);
+            if (res.data.success) {
+                closeModal('createModal');
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'កំហុស', text: err.response?.data?.message || err.message });
+        }
+    });
+
+    function openEditModal(btn) {
+        document.getElementById('editUserId').value = btn.dataset.id;
+        document.getElementById('editName').value = btn.dataset.name;
+        document.getElementById('editEmail').value = btn.dataset.email;
+        document.getElementById('editPhone').value = btn.dataset.phone || '';
+        document.getElementById('editRole').value = btn.dataset.role;
+        document.getElementById('editIsActive').checked = btn.dataset.isactive === 'true';
+        openModal('editModal');
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userId = document.getElementById('editUserId').value;
+        const formData = new FormData(e.target);
+        try {
+            const res = await axios.post(`/admin/users/edit/${userId}`, formData);
+            if (res.data.success) {
+                closeModal('editModal');
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'កំហុស', text: err.response?.data?.message || err.message });
+        }
+    });
+
+    async function deleteUser(id) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const result = await Swal.fire({
+            title: 'លុបអត្តសញ្ញាណ?',
+            text: "សកម្មភាពនេះនឹងលុបអ្នកប្រើប្រាស់នេះជារៀងរហូត។",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#9ca3af',
+            confirmButtonText: 'បញ្ជាក់ការលុប',
+            cancelButtonText: 'បោះបង់',
+            background: isDark ? '#1f2937' : '#ffffff',
+            color: isDark ? '#ffffff' : '#111827'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                const res = await axios.post(`/admin/users/delete/${id}`);
+                if (res.data.success) location.reload();
+            } catch (err) {
+                Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: err.message });
+            }
+        }
+    }
+
+    function openCreateStoreModal(userId, userName, userEmail) {
+        document.getElementById('storeUserId').value = userId;
+        document.getElementById('storeUserEmail').value = userEmail;
+        document.getElementById('storeUserName').innerText = userName;
+        openModal('createStoreModal');
+    }
+
+    document.getElementById('createStoreForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+
+        // Add a loading state
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> កំពុងរៀបចំ...';
+
+        try {
+            const res = await axios.post('/admin/stores/create', formData);
+            if (res.data.success) {
+                // Also update user role to seller
+                const userId = document.getElementById('storeUserId').value;
+                const userEmail = document.getElementById('storeUserEmail').value;
+                const userName = document.getElementById('storeUserName').innerText;
+
+                await axios.post(`/admin/users/edit/${userId}`, {
+                    role: 'seller',
+                    name: userName,
+                    email: userEmail,
+                    _csrf: document.querySelector('input[name="_csrf"]').value
+                });
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'ជោគជ័យ',
+                    text: 'ហាងត្រូវបានបង្កើត និងតួនាទីអ្នកប្រើប្រាស់ត្រូវបានប្តូរទៅជា "Seller"!'
+                }).then(() => {
+                    location.reload();
+                });
+            }
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'កំហុស', text: err.response?.data?.message || err.message });
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+</script>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25em 1.25em;
+    }
+</style>

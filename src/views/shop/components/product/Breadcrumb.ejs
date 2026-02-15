@@ -1,0 +1,13 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <nav class="flex items-center gap-2 text-[11px] font-bold  tracking-wider text-gray-400">
+        <a href="/shop" class="hover:text-orange-600 transition-colors">Home</a>
+        <i class="fas fa-chevron-right text-[8px] opacity-30"></i>
+        <a href="/shop?category=<%= product.categoryId %>" class="hover:text-orange-600 transition-colors">
+            <%= product.category ? product.category.name : 'Category' %>
+        </a>
+        <i class="fas fa-chevron-right text-[8px] opacity-30"></i>
+        <span class="text-gray-900 truncate max-w-[200px] dark:text-gray-100">
+            <%= product.name %>
+        </span>
+    </nav>
+</div>

@@ -1,0 +1,72 @@
+<% const _name=typeof name !=='undefined' ? name : '' ; const _id=typeof id !=='undefined' ? id : _name; const
+    _options=typeof options !=='undefined' ? options : []; const _value=typeof value !=='undefined' ? value : '' ; const
+    _placeholder=typeof placeholder !=='undefined' ? placeholder : '' ; const _required=typeof required !=='undefined'
+    && required; const selected=_options.find(o=> o.value == _value);
+    %>
+
+
+    <div class="relative custom-dropdown" data-dropdown>
+        <!-- hidden input = LOGIC -->
+        <input type="hidden" name="<%= _name %>" id="<%= _id %>" value="<%= _value %>" <%=_required ? 'required' : '' %>
+        >
+
+        <!-- trigger -->
+        <button type="button" class="w-full h-10 px-3 pr-8 text-sm rounded-lg
+               bg-white dark:bg-gray-900
+               border border-gray-300 dark:border-gray-700
+               text-left flex items-center justify-between
+               focus:ring-2 focus:ring-orange-500/20 transition" onclick="toggleDropdown('<%= _id %>')">
+            <span class="<%= selected ? 'text-gray-900 dark:text-white' : 'text-gray-400' %>">
+                <%= selected ? selected.label : _placeholder %>
+            </span>
+            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+        </button>
+
+        <!-- panel -->
+        <div id="panel-<%= _id %>" class="absolute z-50 mt-2 w-full bg-white dark:bg-gray-800
+               border border-gray-200 dark:border-gray-700
+               rounded-lg shadow-lg hidden">
+            <% if (_placeholder && !_required) { %>
+                <div class="px-3 py-2 text-sm text-gray-400 hover:bg-gray-100 cursor-pointer"
+                    onclick="selectDropdown('<%= _id %>', '', '<%= _placeholder %>')">
+                    <%= _placeholder %>
+                </div>
+                <% } %>
+
+                    <% _options.forEach(opt=> { %>
+                        <div class="px-3 py-2 text-sm cursor-pointer
+                       hover:bg-gray-100 dark:hover:bg-gray-700
+                       <%= opt.value == _value ? 'font-semibold text-orange-600' : '' %>"
+                            onclick="selectDropdown('<%= _id %>', '<%= opt.value %>', '<%= opt.label %>')">
+                            <%= opt.label %>
+                        </div>
+                        <% }) %>
+        </div>
+    </div>
+
+
+
+    <script>
+        function toggleDropdown(id) {
+            document.getElementById('panel-' + id).classList.toggle('hidden')
+        }
+
+        function selectDropdown(id, value, label) {
+            const input = document.getElementById(id)
+            const wrapper = input.closest('.custom-dropdown')
+            const text = wrapper.querySelector('button span')
+
+            input.value = value
+            text.textContent = label || text.textContent
+            text.classList.remove('text-gray-400')
+            text.classList.add('text-gray-900', 'dark:text-white')
+
+            document.getElementById('panel-' + id).classList.add('hidden')
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('[data-dropdown]')) {
+                document.querySelectorAll('[id^="panel-"]').forEach(p => p.classList.add('hidden'))
+            }
+        })
+    </script>

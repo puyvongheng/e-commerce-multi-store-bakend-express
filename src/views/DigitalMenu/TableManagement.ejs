@@ -1,0 +1,448 @@
+<div class="min-h-screen transition-colors duration-300">
+    <!-- Premium Admin Header -->
+    <header class="sticky top-0 z-50 glass-morphism border-b border-slate-200/50 dark:border-slate-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-4">
+                    <a href="/menu"
+                        class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all active:scale-95 border border-slate-200/50 dark:border-slate-700/50">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
+                            ការគ្រប់គ្រងតុ
+                        </h1>
+                        <p
+                            class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
+                            Table & Seating Management
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="openModal('create')"
+                    class="flex items-center gap-2.5 px-6 py-2.5 bg-slate-900 dark:bg-orange-600 text-white font-bold rounded-xl shadow-xl shadow-slate-900/10 dark:shadow-orange-950/20 active:scale-95 transition-all text-xs uppercase tracking-widest">
+                    <i class="fas fa-plus text-[10px]"></i>
+                    <span class="hidden sm:inline">បន្ថែមតុថ្មី</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Dashboard Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div
+                class="bg-white dark:bg-slate-900 p-8 rounded-[2rem] shadow-sm border border-slate-200/50 dark:border-slate-800/50 relative overflow-hidden group">
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full -mr-16 -mt-16 transition-transform duration-500 group-hover:scale-110">
+                </div>
+                <div class="flex items-center gap-6">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-orange-950/30 flex items-center justify-center text-orange-600 dark:text-orange-400 shadow-inner">
+                        <i class="fas fa-chair text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">ចំនួនតុសរុប</p>
+                        <h3 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight" id="total-tables">0
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Premium Table Grid -->
+        <div id="tables-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 <%= tables.length === 0 ? 'hidden' : '' %>">
+            <% tables.forEach(table=> { %>
+                <div
+                    class="group relative bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 shadow-sm border border-slate-100 dark:border-slate-800 transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200/40 dark:hover:shadow-none hover:-translate-y-2">
+                    <!-- Card Top Actions -->
+                    <div class="flex justify-between items-start mb-6">
+                        <div
+                            class="w-14 h-14 bg-slate-50 dark:bg-slate-800/50 rounded-2xl flex items-center justify-center text-slate-300 dark:text-slate-600 group-hover:bg-orange-50 dark:group-hover:bg-orange-950/30 group-hover:text-orange-500 transition-all duration-500 shadow-inner">
+                            <i class="fas fa-utensils text-xl"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="showQrCode(<%= table.id %>)"
+                                class="w-9 h-9 flex items-center justify-center text-blue-500 bg-blue-50 dark:bg-blue-900/20 rounded-xl hover:bg-blue-500 hover:text-white transition-all"
+                                title="QR Code">
+                                <i class="fas fa-qrcode text-sm"></i>
+                            </button>
+                            <button onclick="editTable(<%= table.id %>)"
+                                class="w-9 h-9 flex items-center justify-center text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl hover:bg-slate-900 dark:hover:bg-white hover:text-white dark:hover:text-slate-900 transition-all"
+                                title="Edit">
+                                <i class="fas fa-pen text-sm"></i>
+                            </button>
+                            <button onclick="deleteTable(<%= table.id %>)"
+                                class="w-9 h-9 flex items-center justify-center text-rose-500 bg-rose-50 dark:bg-rose-900/20 rounded-xl hover:bg-rose-500 hover:text-white transition-all"
+                                title="Delete">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-1">តុលេខ <%=
+                                table.tableNumber %>
+                        </h3>
+                        <p class="text-sm font-medium text-slate-400">
+                            <%= table.tableName || 'តុស្តង់ដារ' %>
+                        </p>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-800">
+                        <div
+                            class="flex items-center gap-2 text-slate-600 dark:text-slate-400 font-bold text-xs uppercase tracking-wide">
+                            <i class="fas fa-users text-[11px] text-slate-400"></i>
+                            <span>
+                                <%= table.capacity %> កន្លែង
+                            </span>
+                        </div>
+                        <span
+                            class="px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-lg <%= table.isActive ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400' %>">
+                            <%= table.isActive ? 'កំពុងដំណើរការ' : 'បិទដំណើរការ' %>
+                        </span>
+                    </div>
+
+                    <!-- Decor Line -->
+                    <div
+                        class="absolute inset-x-12 bottom-0 h-1 bg-orange-500 rounded-t-full scale-x-0 group-hover:scale-x-100 transition-transform duration-700">
+                    </div>
+                </div>
+                <% }); %>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state"
+            class="<%= tables.length > 0 ? 'hidden' : '' %> flex flex-col items-center justify-center py-20 text-center">
+            <div
+                class="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-[2.5rem] flex items-center justify-center mb-8 shadow-inner">
+                <i class="fas fa-chair text-4xl text-slate-200 dark:text-slate-700"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 tracking-tight">មិនទាន់មានតុនៅឡើយ</h3>
+            <p class="text-slate-500 dark:text-slate-400 max-w-sm mx-auto font-medium mb-10">
+                សូមចាប់ផ្តើមដោយការបន្ថែមតុដំបូងរបស់អ្នកសម្រាប់ការគ្រប់គ្រងកន្លែងអង្គុយ។</p>
+            <button onclick="openModal('create')"
+                class="px-8 py-4 bg-slate-900 dark:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-slate-900/20 hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-widest">
+                បង្កើតតុដំបូង
+            </button>
+        </div>
+    </div>
+
+    <!-- Premium Table Modal -->
+    <div id="table-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl w-full max-w-lg transform scale-95 opacity-0 transition-all duration-500 border border-slate-200/50 dark:border-slate-800/50 overflow-hidden relative"
+            id="modal-content">
+
+            <!-- Modal Header -->
+            <div class="p-8 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" id="modal-title">
+                        បន្ថែមតុថ្មី</h3>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Table Details</p>
+                </div>
+                <button onclick="closeModal()"
+                    class="w-10 h-10 bg-slate-50 dark:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all active:scale-95 flex items-center justify-center">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="table-form" onsubmit="handleSubmit(event)" class="p-8 space-y-6">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" id="table-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 ml-1">លេខតុ</label>
+                        <input type="number" id="table-number" required
+                            class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all dark:text-white font-bold"
+                            placeholder="ឧទាហរណ៍: 1">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 ml-1">ឈ្មោះតុ
+                            (មិនប៉ាច់ក៏បាន)</label>
+                        <input type="text" id="table-name"
+                            class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all dark:text-white"
+                            placeholder="ឧទាហរណ៍: តុជិតបង្អួច">
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5 ml-1">ចំនួនកៅអី</label>
+                    <div
+                        class="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
+                        <button type="button" onclick="adjustCapacity(-1)"
+                            class="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 text-slate-400 hover:text-orange-500 hover:shadow-sm transition-all flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" id="table-capacity" value="4" min="1" required
+                            class="flex-1 text-center bg-transparent border-none focus:ring-0 text-xl font-bold dark:text-white">
+                        <button type="button" onclick="adjustCapacity(1)"
+                            class="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 text-slate-400 hover:text-orange-500 hover:shadow-sm transition-all flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit"
+                        class="w-full py-4.5 bg-slate-900 dark:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-orange-950/20 active:scale-[0.98] transition-all text-xs uppercase tracking-widest leading-none">
+                        រក្សាទុកទិន្នន័យ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Code Scan Modal -->
+    <div id="qr-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="closeQrModal()"></div>
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl p-10 max-w-sm w-full text-center transform scale-95 opacity-0 transition-all duration-500 border border-slate-200/50 dark:border-slate-800/50 relative"
+            id="qr-modal-content">
+            <div class="mb-10 text-center">
+                <div
+                    class="w-16 h-16 bg-orange-50 dark:bg-orange-950/30 rounded-2xl flex items-center justify-center mx-auto mb-6 text-orange-500 shadow-inner">
+                    <i class="fas fa-qrcode text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1 tracking-tight">ស្កេនដើម្បីកក់តុ</h3>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest" id="qr-table-name">តុលេខ 1</p>
+            </div>
+
+            <div
+                class="bg-white p-6 rounded-[2rem] shadow-2xl shadow-slate-200/50 dark:shadow-none border border-slate-100 mx-auto w-64 h-64 flex items-center justify-center mb-10 overflow-hidden group">
+                <div id="qrcode" class="group-hover:scale-105 transition-transform duration-500"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="downloadQr()"
+                    class="py-4 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-2xl hover:bg-slate-900 dark:hover:bg-orange-600 hover:text-white transition-all text-[10px] uppercase tracking-wider border border-slate-200/50 dark:border-slate-700/50">
+                    <i class="fas fa-download mr-2"></i> ទាញយក
+                </button>
+                <button onclick="copyLink()"
+                    class="py-4 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-2xl hover:bg-slate-900 dark:hover:bg-orange-600 hover:text-white transition-all text-[10px] uppercase tracking-wider border border-slate-200/50 dark:border-slate-700/50">
+                    <i class="fas fa-copy mr-2"></i> ចម្លងលីង
+                </button>
+            </div>
+
+            <button onclick="closeQrModal()"
+                class="w-full mt-4 py-3 text-slate-400 hover:text-rose-500 font-bold text-[10px] uppercase tracking-widest transition-colors">
+                បិទផ្ទាំងនេះ
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script id="tables-data" type="application/json">
+    <%- JSON.stringify(tables) %>
+</script>
+
+<script>
+    const tables = JSON.parse(document.getElementById('tables-data').textContent);
+    let currentMode = 'create';
+    let currentQrUrl = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateStats();
+    });
+
+    function updateStats() {
+        document.getElementById('total-tables').textContent = tables.length;
+    }
+
+    function openModal(mode, tableId = null) {
+        currentMode = mode;
+        const modal = document.getElementById('table-modal');
+        const content = document.getElementById('modal-content');
+        const title = document.getElementById('modal-title');
+        const form = document.getElementById('table-form');
+
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }, 10);
+
+        if (mode === 'create') {
+            title.textContent = 'បន្ថែមតុថ្មី';
+            form.reset();
+            document.getElementById('table-id').value = '';
+            const maxNum = tables.reduce((max, t) => Math.max(max, parseInt(t.tableNumber) || 0), 0);
+            document.getElementById('table-number').value = maxNum + 1;
+        } else {
+            title.textContent = 'កែសម្រួលព័ត៌មានតុ';
+            const table = tables.find(t => t.id === tableId);
+            if (table) {
+                document.getElementById('table-id').value = table.id;
+                document.getElementById('table-number').value = table.tableNumber;
+                document.getElementById('table-name').value = table.tableName || '';
+                document.getElementById('table-capacity').value = table.capacity;
+            }
+        }
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('table-modal');
+        const content = document.getElementById('modal-content');
+        content.classList.remove('scale-100', 'opacity-100');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 500);
+    }
+
+    function adjustCapacity(delta) {
+        const input = document.getElementById('table-capacity');
+        const newVal = parseInt(input.value) + delta;
+        if (newVal >= 1) input.value = newVal;
+    }
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        const formData = {
+            tableNumber: document.getElementById('table-number').value,
+            tableName: document.getElementById('table-name').value,
+            capacity: document.getElementById('table-capacity').value
+        };
+        const id = document.getElementById('table-id').value;
+        const url = currentMode === 'create' ? '/menu/table' : `/menu/table/${id}`;
+        const method = currentMode === 'create' ? 'POST' : 'PUT';
+
+        try {
+            const csrfToken = document.querySelector('input[name="_csrf"]').value;
+            const response = await axios({
+                method: method,
+                url: url,
+                data: formData,
+                headers: { 'X-CSRF-Token': csrfToken }
+            });
+
+            if (response.data.success) {
+                closeModal();
+                window.location.reload();
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'បរាជ័យ',
+                    text: response.data.message || 'មានបញ្ហាកើតឡើង',
+                    confirmButtonColor: '#0F172A',
+                    confirmButtonText: 'យល់ព្រម'
+                });
+            }
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'កំហុសបច្ចេកទេស',
+                text: error.response?.data?.message || 'មិនអាចរក្សាទុកទិន្នន័យបានទេ',
+                confirmButtonColor: '#0F172A',
+                confirmButtonText: 'យល់ព្រម'
+            });
+        }
+    }
+
+    function editTable(id) {
+        openModal('edit', id);
+    }
+
+    async function deleteTable(id) {
+        const result = await Swal.fire({
+            title: 'តើអ្នកប្រាកដទេ?',
+            text: "ទិន្នន័យតុនេះនឹងត្រូវលុបចេញជារៀងរហូត!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#F43F5E',
+            cancelButtonColor: '#71717A',
+            confirmButtonText: 'បាទ/ចាស, លុបវា!',
+            cancelButtonText: 'បោះបង់',
+            customClass: {
+                popup: 'rounded-[2rem]',
+                confirmButton: 'rounded-xl px-6 py-3 font-bold',
+                cancelButton: 'rounded-xl px-6 py-3 font-bold'
+            }
+        });
+
+        if (result.isConfirmed) {
+            try {
+                const csrfToken = document.querySelector('input[name="_csrf"]').value;
+                const response = await axios({
+                    method: 'DELETE',
+                    url: `/menu/table/${id}`,
+                    headers: { 'X-CSRF-Token': csrfToken }
+                });
+
+                if (response.data.success) {
+                    window.location.reload();
+                } else {
+                    Swal.fire('Error', response.data.message || 'Delete failed', 'error');
+                }
+            } catch (error) {
+                Swal.fire('Error', error.response?.data?.message || 'Delete failed', 'error');
+            }
+        }
+    }
+
+    function showQrCode(tableId) {
+        const table = tables.find(t => t.id === tableId);
+        const modal = document.getElementById('qr-modal');
+        const content = document.getElementById('qr-modal-content');
+        document.getElementById('qr-table-name').textContent = `តុលេខ ${table.tableNumber}`;
+        document.getElementById('qrcode').innerHTML = '';
+        currentQrUrl = `${window.location.origin}/menu?table=${table.tableNumber}&store=${table.storeId}`;
+
+        new QRCode(document.getElementById("qrcode"), {
+            text: currentQrUrl,
+            width: 256,
+            height: 256,
+            colorDark: "#0F172A",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    function closeQrModal() {
+        const modal = document.getElementById('qr-modal');
+        const content = document.getElementById('qr-modal-content');
+        content.classList.remove('scale-100', 'opacity-100');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 500);
+    }
+
+    async function copyLink() {
+        try {
+            await navigator.clipboard.writeText(currentQrUrl);
+            Swal.fire({
+                icon: 'success',
+                title: 'ចម្លងបានជោគជ័យ',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        } catch (err) {
+            Swal.fire('Error', 'Failed to copy link', 'error');
+        }
+    }
+    function downloadQr() {
+        const img = document.querySelector('#qrcode img');
+        if (img) {
+            const link = document.createElement('a');
+            link.download = `qrcode-table-${document.getElementById('qr-table-name').textContent}.png`;
+            link.href = img.src;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+</script>

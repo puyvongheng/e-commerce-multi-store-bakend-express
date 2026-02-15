@@ -1,0 +1,42 @@
+<div class="lg:col-span-5 p-4 lg:p-8  border-gray-50">
+    <div class="sticky top-24">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-gray-50 relative group">
+            <% if(product.imageUrl) { %>
+                <img src="<%= product.imageUrl %>" id="productMainImage"
+                    class="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
+                    alt="<%= product.name %>"
+                    onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=800'">
+                <% } else { %>
+                    <div class="w-full h-full flex items-center justify-center text-gray-200">
+                        <i class="fas fa-image text-8xl"></i>
+                    </div>
+                    <% } %>
+
+                        <!-- Badges -->
+                        <div class="absolute top-4 left-4 flex flex-col gap-2">
+                            <% if(product.featured) { %>
+                                <span
+                                    class="bg-amber-400 text-white text-[9px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest shadow-lg flex items-center gap-1.5">
+                                    <i class="fas fa-crown text-[8px]"></i> Top Choice
+                                </span>
+                                <% } %>
+                                    <% if(product.comparePrice> product.price) { %>
+                                        <span
+                                            class="bg-orange-500 text-white text-[9px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest shadow-lg">
+                                            -<%= Math.round((1 - product.price/product.comparePrice) * 100) %>% Off
+                                        </span>
+                                        <% } %>
+                        </div>
+        </div>
+
+        <!-- Thumbnails Overlay (Lazada Style) -->
+        <div class="flex gap-3 mt-6 overflow-x-auto no-scrollbar pb-2">
+            <div
+                class="w-20 h-20 rounded-xl border-2 border-orange-500 p-1 flex-shrink-0 cursor-pointer overflow-hidden">
+                <img src="<%= product.imageUrl %>" class="w-full h-full object-cover rounded-lg"
+                    onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=200'">
+            </div>
+            <!-- Additional variant images could go here -->
+        </div>
+    </div>
+</div>

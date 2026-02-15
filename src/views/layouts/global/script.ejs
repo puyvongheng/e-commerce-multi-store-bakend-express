@@ -1,0 +1,37 @@
+<!-- Custom Dashboard Logic -->
+<script>
+    // Global Axios CSRF Interceptor
+    if (typeof axios !== 'undefined') {
+        axios.interceptors.request.use(function (config) {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (token) {
+                config.headers['X-CSRF-Token'] = token;
+            }
+            return config;
+        }, function (error) {
+            return Promise.reject(error);
+        });
+    }
+
+
+
+    // Toggle Sidebar
+    const toggleSidebar = () => {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        if (sidebar && mainContent) {
+            sidebar.classList.toggle('-translate-x-full');
+            // sidebar.classList.toggle('lg:translate-x-0'); // If we want to hide on desktop
+        }
+    };
+
+    // Dropdown Logic (Simple)
+    document.addEventListener('click', function (e) {
+        const dropdowns = document.querySelectorAll('.group');
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(e.target)) {
+
+            }
+        });
+    });
+</script>

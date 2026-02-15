@@ -1,0 +1,30 @@
+import express from "express";
+// import { getPaymentSettings, togglePaymentStatus, updatePaymentMethod } from "../../../controllers/admin/PaymentController.js";
+import { getInventory, adjustStock } from "../../../controllers/admin/inventory/index.js";
+import { getStockHistory } from "../../../controllers/admin/inventory/history.js";
+import { getStores, createStore, editStore, deleteStore, getMyStore, upload as storeUpload, withdrawStoreFunds, getStoreWithdrawalHistory } from "../../../controllers/admin/StoreController.js";
+
+const router = express.Router();
+
+
+// router.get("/payments", getPaymentSettings);
+// router.post("/payments/:id/toggle", togglePaymentStatus);
+// router.post("/payments/:id/update", updatePaymentMethod);
+
+
+// Inventory Management
+router.get("/inventory", getInventory);
+router.get("/inventory/history", getStockHistory);
+router.post("/inventory/adjust", adjustStock);
+
+
+// Store Management
+// router.get("/my-store", getMyStore);
+// router.get("/stores", getStores);
+// router.post("/stores/create", storeUpload.fields([{ name: 'logo', maxCount: 1 }, { name: 'coverImage', maxCount: 1 }]), createStore);
+// router.post("/stores/edit/:id", storeUpload.fields([{ name: 'logo', maxCount: 1 }, { name: 'coverImage', maxCount: 1 }]), editStore);
+// router.post("/stores/delete/:id", deleteStore);
+// router.post("/stores/withdraw", withdrawStoreFunds);
+// router.get("/stores/:storeId/withdrawals", getStoreWithdrawalHistory);
+
+export default router;

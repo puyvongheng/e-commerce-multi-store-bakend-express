@@ -1,0 +1,123 @@
+<div id="sidebar"
+    class="fixed dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 inset-y-0 left-0 z-30 w-72 text-gray-800 transform -translate-x-full lg:translate-x-0 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] lg:static lg:h-screen lg:min-h-screen shadow-sm bg-white/95 backdrop-blur-md group/sidebar flex flex-col">
+
+    <!-- Logo area -->
+    <%- include('./sidebar/Header') %>
+
+        <!-- Nav Items -->
+        <nav class="p-4 space-y-7 flex-1 custom-scrollbar overflow-y-auto overflow-x-hidden">
+
+            <!-- Overview -->
+            <div class="sidebar-section">
+                <div class="space-y-1">
+                    <%- include('./sidebar/NavItem', { href: '/dashboard' , icon: 'fa-tachometer-alt' ,
+                        label: 'ផ្ទាំងគ្រប់គ្រង' , tooltip: 'Dashboard' }) %>
+                </div>
+            </div>
+
+            <!-- Inventory -->
+            <div class="sidebar-section">
+                <%- include('./sidebar/NavSection', { title: 'Inventory' }) %>
+                    <div class="space-y-1">
+                        <% if ( typeof user !=='undefined' && user && (user.role==='admin' ) ) { %>
+                            <%- include('./sidebar/NavItem', { href: '/admin/categories' , activePaths:
+                                ['/Categories', '/admin/categories' ], icon: 'fa-layer-group' , label: 'ប្រភេទ' ,
+                                tooltip: 'Categories' }) %>
+                                <% } %>
+
+                                    <%- include('./sidebar/NavItem', { href: '/admin/products' , activePaths:
+                                        ['/Products', '/admin/products' ], icon: 'fa-box-open' , label: 'ផលិតផល' ,
+                                        tooltip: 'Products' }) %>
+
+                                        <%- include('./sidebar/NavItem', { href: '/admin/inventory' ,
+                                            icon: 'fa-warehouse' , label: 'គ្រប់គ្រងស្តុក' , tooltip: 'Inventory' }) %>
+
+                                            <% if(typeof user !=='undefined' && user && user.role==='admin' ) { %>
+                                                <%- include('./sidebar/NavItem', { href: '/admin/stores' ,
+                                                    icon: 'fa-store' , label: 'ហាង​លក់​ទំនិញ' , tooltip: 'Stores' }) %>
+                                                    <%- include('./sidebar/NavItem', { href: '/admin/attributes' ,
+                                                        icon: 'fa-tags' , label: 'លក្ខណៈផលិតផល' , tooltip: 'Attributes'
+                                                        }) %>
+                                                        <% } %>
+                    </div>
+            </div>
+
+            <!-- Merchant Center -->
+            <% if(typeof shop !=='undefined' && shop) { %>
+                <div class="sidebar-section">
+                    <%- include('./sidebar/NavSection', { title: 'Merchant Center' }) %>
+                        <div class="space-y-1">
+                            <%- include('./sidebar/NavItem', { href: '/admin/my-store' , icon: 'fa-store-alt' ,
+                                label: 'ហាង​របស់ខ្ញុំ' , tooltip: 'My Store' }) %>
+                        </div>
+                </div>
+                <% } %>
+
+                    <!-- Restaurant -->
+                    <!-- <% if ( typeof user !=='undefined' && user && (user.role==='admin' || user.role==='seller' ) ) { %>
+                        <div class="sidebar-section">
+                            <%- include('./sidebar/NavSection', { title: 'Restaurant' }) %>
+                                <div class="space-y-1">
+                                    <%- include('./sidebar/NavItem', { href: '/menu' , icon: 'fa-book-open' ,
+                                        label: 'មឺនុយឌីជីថល' , tooltip: 'Menu' }) %>
+                                        <%- include('./sidebar/NavItem', { href: '/menu/table' , icon: 'fa-chair' ,
+                                            label: 'តុ' , tooltip: 'Tables' }) %>
+                                </div>
+                        </div>
+                        <% } %> -->
+
+                    <!-- Storefront -->
+                    <div class="sidebar-section">
+                        <%- include('./sidebar/NavSection', { title: 'Storefront' }) %>
+                            <div class="space-y-1">
+                                <% if ( typeof user !=='undefined' && user && (user.role==='admin' ||
+                                    user.role==='seller' ) ) { %>
+                                    <%- include('./sidebar/NavItem', { href: '/admin/orders' , icon: 'fa-shopping-bag' ,
+                                        label: 'កាបញ្ជាទីញ' , tooltip: 'Orders' }) %>
+                                        <% } %>
+
+                                            <% if (typeof user !=='undefined' && user && user.role==='admin' ) { %>
+                                                <%- include('./sidebar/NavItem', { href: '/admin/slides' ,
+                                                    icon: 'fa-images' , label: 'ស្លាយ' , tooltip: 'Slides' }) %>
+                                                    <% } %>
+                            </div>
+                    </div>
+
+                    <!-- System -->
+                    <div class="sidebar-section">
+                        <%- include('./sidebar/NavSection', { title: 'System' }) %>
+                            <div class="space-y-1">
+                                <% if ( typeof user !=='undefined' && user && (user.role==='admin' ||
+                                    user.role==='seller' ) ) { %>
+                                    <%- include('./sidebar/NavItem', { href: '/admin/coupons' , icon: 'fa-ticket-alt' ,
+                                        label: 'ប័ណ្ណបញ្ចុះតម្លៃ' , tooltip: 'Coupons' }) %>
+
+                                        <% if (typeof user !=='undefined' && user && user.role==='admin' ) { %>
+                                            <%- include('./sidebar/NavItem', { href: '/admin/payments' ,
+                                                icon: 'fa-credit-card' , label: 'ការទូទាត់' , tooltip: 'Payments' }) %>
+
+                                                <%- include('./sidebar/NavItem', { href: '/admin/delivery-methods' ,
+                                                    icon: 'fa-truck' , label: 'សេវាដឹកជញ្ជូន' ,
+                                                    tooltip: 'Delivery Methods' }) %>
+
+                                                    <%- include('./sidebar/NavItem', { href: '/admin/users' ,
+                                                        icon: 'fa-users-cog' , label: 'អ្នកប្រើប្រាស់' ,
+                                                        tooltip: 'Users' }) %>
+                                                        <% } %>
+                                                            <% } %>
+                            </div>
+                    </div>
+
+                    <!-- Exit -->
+                    <div class="sidebar-section pt-4">
+                        <div class="space-y-1">
+                            <%- include('./sidebar/NavItem', { href: '/logout' , icon: 'fa-sign-out-alt' ,
+                                label: 'ចាកចេញ' , tooltip: 'Logout' }) %>
+                        </div>
+                    </div>
+        </nav>
+</div>
+
+<!-- Styles & Scripts -->
+<%- include('./sidebar/Styles') %>
+    <%- include('./sidebar/Scripts') %>

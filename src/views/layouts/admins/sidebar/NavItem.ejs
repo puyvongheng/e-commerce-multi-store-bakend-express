@@ -1,0 +1,18 @@
+<% const isActive=(typeof currentPath !=='undefined' && (currentPath===href || (typeof activePaths !=='undefined' &&
+    activePaths.includes(currentPath)))); const
+    activeClasses='active-nav-link bg-orange-100 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400' ; const
+    inactiveClasses='text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
+    ; %>
+
+    <a href="<%= href %>"
+        class="group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 relative nav-link <%= isActive ? activeClasses : inactiveClasses %>">
+        <i
+            class="fas <%= icon %> w-5 text-center text-base transition-all duration-300 group-hover:scale-110 flex-shrink-0 sidebar-icon <%= isActive ? 'text-orange-600' : 'text-gray-400 group-hover:text-orange-500' %>"></i>
+        <span
+            class="ml-3 sidebar-text-element transition-all duration-500 whitespace-nowrap group-[.is-collapsed]/sidebar:opacity-0 group-[.is-collapsed]/sidebar:-translate-x-4">
+            <%= label %>
+        </span>
+        <div class="sidebar-tooltip">
+            <%= tooltip %>
+        </div>
+    </a>

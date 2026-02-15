@@ -1,0 +1,393 @@
+<div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-5">
+            <a href="/admin/products"
+                class="w-11 h-11 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-orange-600 hover:border-orange-100 dark:hover:border-orange-900 shadow-sm transition-all group">
+                <i class="fas fa-arrow-left text-sm group-hover:-translate-x-0.5 transition-transform"></i>
+            </a>
+            <div>
+                <div class="flex items-center gap-3 mb-1">
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+                        ព័ត៌មានលម្អិតផលិតផល
+                    </h2>
+                    <span
+                        class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 rounded-lg text-gray-500 dark:text-gray-400 text-[10px] font-semibold uppercase tracking-wider">
+                        លេខសម្គាល់: <%= product.id %>
+                    </span>
+                </div>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full shadow-sm"></span>
+                    ការបង្ហាញព័ត៌មានលម្អិត និងបច្ចេកទេសរបស់ទំនិញ
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Info Card -->
+        <div class="lg:col-span-2 space-y-8">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div
+                    class="px-8 py-5 border-b border-gray-50 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 flex justify-between items-center">
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
+                        <i class="fas fa-info-circle text-orange-500 text-xs"></i> ព័ត៌មានទូទៅ
+                    </h3>
+                </div>
+                <div class="p-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <!-- Image -->
+                        <div class="w-full md:w-1/3 flex-shrink-0">
+                            <div
+                                class="aspect-square rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-1 shadow-sm">
+                                <img src="/uploads/<%= product.image %>" alt="<%= product.name %>"
+                                    class="w-full h-full object-cover rounded-xl"
+                                    onerror="this.src='https://ui-avatars.com/api/?name=<%= encodeURIComponent(product.name) %>&background=ffedd5&color=c2410c&size=512'">
+                            </div>
+                        </div>
+
+                        <!-- Details -->
+                        <div class="flex-1 space-y-6">
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-900 dark:text-white tracking-tight mb-3">
+                                    <%= product.name %>
+                                </h1>
+                                <% const formatMarkdown=(text)=> {
+                                    if (!text) return 'មិនមានការពិពណ៌នាបច្ចេកទេសសម្រាប់ផលិតផលនេះទេ។';
+                                    let res = text.replace(/&/g, '&amp;').replace(/</g, '&lt;' ).replace( />/g, '&gt;');
+                                    res = res.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+                                    res = res.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+                                    res = res.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+                                    res = res.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                                    res = res.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                                    res = res.replace(/^\s*[-*] (.*)$/gm, '<li class="ml-5 list-disc">$1</li>');
+                                    res = res.replace(/^\s*\d+\. (.*)$/gm, '<li class="ml-5 list-decimal">$1</li>');
+                                    return res.replace(/\n/g, '<br>');
+                                    };
+                                    %>
+                                    <div
+                                        class="text-sm font-medium text-gray-500 dark:text-gray-400 leading-relaxed markdown-content">
+                                        <%- formatMarkdown(product.description) %>
+                                    </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                <div>
+                                    <p
+                                        class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5">
+                                        តម្លៃបច្ចុប្បន្ន</p>
+                                    <p class="text-xl font-bold text-gray-900 dark:text-white">$<%=
+                                            parseFloat(product.price).toFixed(2) %>
+                                    </p>
+                                    <% if (product.comparePrice && product.comparePrice> product.price) { %>
+                                        <p class="text-[10px] text-gray-400 line-through">$<%=
+                                                parseFloat(product.comparePrice).toFixed(2) %>
+                                        </p>
+                                        <% } %>
+                                </div>
+                                <div>
+                                    <p
+                                        class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5">
+                                        ស្តុកបច្ចុប្បន្ន</p>
+                                    <p class="text-xl font-bold text-emerald-500 uppercase">
+                                        <%= product.qty %> <span class="text-[10px] font-semibold">Units</span>
+                                    </p>
+                                </div>
+                                <div>
+                                    <p
+                                        class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5">
+                                        ការលក់សរុប</p>
+                                    <p class="text-xl font-bold text-blue-500 uppercase">
+                                        <%= product.salesCount || 0 %> <span
+                                                class="text-[10px] font-semibold">Orders</span>
+                                    </p>
+                                </div>
+                                <div>
+                                    <p
+                                        class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1.5">
+                                        ការចូលមើល</p>
+                                    <p class="text-xl font-bold text-orange-500 uppercase">
+                                        <%= product.views || 0 %> <span class="text-[10px] font-semibold">Views</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <div
+                                    class="px-3.5 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/20 border border-orange-100 dark:border-orange-900/30">
+                                    <p
+                                        class="text-[9px] font-semibold text-orange-400 dark:text-orange-500 uppercase tracking-widest mb-0.5">
+                                        ប្រភេទ</p>
+                                    <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase">
+                                        <%= product.category ? product.category.name : 'ROOT' %>
+                                    </p>
+                                </div>
+                                <div
+                                    class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
+                                    <p
+                                        class="text-[9px] font-semibold text-blue-400 dark:text-blue-500 uppercase tracking-widest mb-0.5">
+                                        ហាង</p>
+                                    <p class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">
+                                        <%= product.store ? product.store.name : 'CENTRAL HUB' %>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variants Section -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div
+                    class="px-8 py-5 border-b border-gray-50 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 flex justify-between items-center">
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
+                        <i class="fas fa-layer-group text-blue-500 text-xs"></i> ជម្រើសផលិតផល (Variant Matrix)
+                    </h3>
+                    <span
+                        class="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 rounded-lg text-[10px] font-semibold uppercase tracking-wider">
+                        <%= product.productVariants ? product.productVariants.length : 0 %> Linked
+                    </span>
+                </div>
+
+                <% if (product.productVariants && product.productVariants.length> 0) { %>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr
+                                    class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider border-b border-gray-50 dark:border-gray-700">
+                                    <th class="px-8 py-5">លេខកូដ SKU</th>
+                                    <th class="px-6 py-5">បច្ចេកទេស</th>
+                                    <th class="px-6 py-5">តម្លៃលក់</th>
+                                    <th class="px-6 py-5">ស្តុក</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                                <% product.productVariants.forEach(variant=> { %>
+                                    <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                                        <td class="px-8 py-5">
+                                            <div class="flex items-center gap-3">
+                                                <div
+                                                    class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400 text-xs">
+                                                    <i class="fas fa barcode"></i>
+                                                </div>
+                                                <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                                    <%= variant.sku || 'N/A' %>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <div class="flex flex-wrap gap-2">
+                                                <% if (variant.variantOptions && variant.variantOptions.length> 0) { %>
+                                                    <% variant.variantOptions.forEach(opt=> { %>
+                                                        <span
+                                                            class="px-2 py-1 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                                                            <% if (opt.attributeOption && opt.attributeOption.attribute)
+                                                                { %>
+                                                                <span class="text-gray-400">
+                                                                    <%= opt.attributeOption.attribute.name %>:
+                                                                </span>
+                                                                <% } %>
+                                                                    <%= opt.attributeOption ? opt.attributeOption.value
+                                                                        : '?' %>
+                                                        </span>
+                                                        <% }) %>
+                                                            <% } else { %>
+                                                                <span class="text-[10px] text-gray-400 italic">Default
+                                                                    Config</span>
+                                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <span class="font-bold text-gray-900 dark:text-white text-sm">
+                                                $<%= parseFloat(variant.price).toFixed(2) %>
+                                            </span>
+                                            <% if (variant.price !==product.price) { %>
+                                                <span
+                                                    class="ml-1.5 text-[9px] font-bold text-orange-500 uppercase tracking-tight">Different</span>
+                                                <% } %>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <div class="flex items-center gap-2">
+                                                <div
+                                                    class="w-1.5 h-1.5 rounded-full <%= variant.qty > 0 ? 'bg-emerald-500' : 'bg-rose-500' %>">
+                                                </div>
+                                                <span
+                                                    class="text-xs font-semibold <%= variant.qty > 0 ? 'text-emerald-600' : 'text-rose-500' %>">
+                                                    <%= variant.qty %> Units
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } else { %>
+                        <div class="p-12 text-center">
+                            <div
+                                class="w-14 h-14 rounded-full bg-gray-50 dark:bg-gray-900 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-cubes text-gray-200 text-lg"></i>
+                            </div>
+                            <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">មិនមានជម្រើសផលិតផល</h4>
+                            <p class="text-xs text-gray-400 font-medium">ផលិតផលនេះមានតែមួយប្រភេទគត់ (Single Entity)</p>
+                        </div>
+                        <% } %>
+            </div>
+
+            <!-- Stock History Section -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div
+                    class="px-8 py-5 border-b border-gray-50 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 flex justify-between items-center">
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
+                        <i class="fas fa-history text-orange-500 text-xs"></i> ប្រវត្តិបម្លាស់ប្តូរស្តុក (Movement Log)
+                    </h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr
+                                class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider border-b border-gray-50 dark:border-gray-700">
+                                <th class="px-8 py-5">កាលបរិច្ឆេទ</th>
+                                <th class="px-6 py-5">ប្រភេទ</th>
+                                <th class="px-6 py-5">បម្លាស់ប្តូរ</th>
+                                <th class="px-6 py-5">ស្តុកចាស់ > ថ្មី</th>
+                                <th class="px-6 py-5">អ្នករៀបចំ</th>
+                                <th class="px-6 py-5">មូលហេតុ</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                            <% if (product.stockLogs && product.stockLogs.length> 0) { %>
+                                <% product.stockLogs.forEach(log=> { %>
+                                    <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                                        <td class="px-8 py-4 whitespace-nowrap">
+                                            <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                                <%= new Date(log.createdAt).toLocaleDateString() %>
+                                            </p>
+                                            <p class="text-[10px] text-gray-400">
+                                                <%= new Date(log.createdAt).toLocaleTimeString() %>
+                                            </p>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <% let typeClass='bg-gray-100 text-gray-600' ; let typeLabel=log.type;
+                                                if(log.type==='manual' ) {
+                                                typeClass='bg-blue-50 text-blue-600 dark:bg-blue-900/20' ;
+                                                typeLabel='MANUAL' ; } if(log.type==='order_placed' ) {
+                                                typeClass='bg-orange-50 text-orange-600 dark:bg-orange-900/20' ;
+                                                typeLabel='SALE' ; } if(log.type==='restock' ) {
+                                                typeClass='bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20' ;
+                                                typeLabel='RESTOCK' ; } %>
+                                                <span class="px-2 py-0.5 rounded text-[9px] font-bold <%= typeClass %>">
+                                                    <%= typeLabel %>
+                                                </span>
+                                        </td>
+                                        <td class="px-6 py-4 font-bold text-xs uppercase">
+                                            <% const diff=log.newStock - log.oldStock; %>
+                                                <span class="<%= diff > 0 ? 'text-emerald-500' : 'text-rose-500' %>">
+                                                    <%= diff> 0 ? '+' : '' %><%= diff %>
+                                                </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-xs font-medium text-gray-500">
+                                            <%= log.oldStock %> <i class="fas fa-arrow-right mx-1 text-[8px]"></i>
+                                                <%= log.newStock %>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                                <%= log.user ? log.user.name : 'System' %>
+                                            </p>
+                                            <p class="text-[9px] text-gray-400 uppercase tracking-tighter">
+                                                <%= log.user ? log.user.role : 'AUTO' %>
+                                            </p>
+                                        </td>
+                                        <td class="px-6 py-4 max-w-xs transition-all">
+                                            <p
+                                                class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-1 hover:line-clamp-none">
+                                                <%= log.reason || 'No description provided.' %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="6"
+                                                    class="px-8 py-10 text-center text-xs text-gray-400 italic">
+                                                    មិនទាន់មានប្រវត្តិនៃការផ្លាស់ប្តូរស្តុកនៅឡើយទេ
+                                                </td>
+                                            </tr>
+                                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-8">
+            <!-- Metadata -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8">
+                <h3
+                    class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <i class="fas fa-server text-gray-300"></i> System Metadata
+                </h3>
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[9px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Created At</p>
+                        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                            <%= new Date(product.createdAt).toLocaleString() %>
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Last Updated
+                        </p>
+                        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                            <%= new Date(product.updatedAt).toLocaleString() %>
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-semibold text-gray-400 uppercase tracking-widest mb-1">System UUID</p>
+                        <p class="text-[10px] font-medium text-gray-400 break-all leading-relaxed">
+                            <%= product.id %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .markdown-content strong {
+        font-weight: 800;
+        color: #111827;
+    }
+
+    .dark .markdown-content strong {
+        color: #ffffff;
+    }
+
+    .markdown-content em {
+        font-style: italic;
+        color: #4b5563;
+    }
+
+    .dark .markdown-content em {
+        color: #d1d5db;
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+        padding-left: 1.5rem;
+    }
+
+    .markdown-content li {
+        margin-bottom: 0.25rem;
+    }
+</style>

@@ -1,0 +1,71 @@
+<div
+    class="bg-white dark:bg-gray-800 rounded-[24px] shadow-sm border border-gray-100/50 dark:border-gray-700/50 overflow-hidden sticky top-24">
+    <!-- User Profile Hero -->
+    <div class="p-6 text-center border-b border-gray-50 dark:border-gray-700">
+        <div class="relative w-24 h-24 mx-auto mb-4">
+            <div
+                class="w-full h-full rounded-[28px] bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-3xl font-bold shadow-xl">
+                <%= user.name.charAt(0).toUpperCase() %>
+            </div>
+            <button
+                class="absolute -bottom-1 -right-1 w-8 h-8 bg-white dark:bg-gray-700 border border-gray-100 dark:border-gray-600 text-gray-500 dark:text-gray-400 rounded-xl flex items-center justify-center shadow-lg hover:text-orange-600 transition-all">
+                <i class="fas fa-camera text-[10px]"></i>
+            </button>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white truncate tracking-tight">
+            <%= user.name %>
+        </h3>
+        <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1">Verified Member
+        </p>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="p-3 space-y-1">
+        <a href="#overview"
+            class="flex items-center gap-3 px-5 py-3.5 rounded-xl bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 font-bold text-xs transition-all group">
+            <i class="fas fa-user-circle text-sm opacity-80 group-hover:scale-110 transition-transform"></i>
+            <span class="flex-1">Account Overview</span>
+        </a>
+
+        <a href="/cart"
+            class="flex items-center gap-3 px-5 py-3.5 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-white font-bold text-xs transition-all group">
+            <i class="fas fa-shopping-basket text-sm opacity-50 group-hover:scale-110 transition-transform"></i>
+            <span class="flex-1">Order Basket</span>
+            <span
+                class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-[9px] px-2 py-0.5 rounded-md">
+                <%= cart ? cart.cartItems.length : 0 %>
+            </span>
+        </a>
+
+        <a href="/orders"
+            class="flex items-center gap-3 px-5 py-3.5 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-white font-bold text-xs transition-all group">
+            <i class="fas fa-history text-sm opacity-50 group-hover:scale-110 transition-transform"></i>
+            <span class="flex-1">Purchase History</span>
+        </a>
+
+        <a href="/favorites"
+            class="flex items-center gap-3 px-5 py-3.5 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-white font-bold text-xs transition-all group">
+            <i class="fas fa-bookmark text-sm opacity-50 group-hover:scale-110 transition-transform"></i>
+            <span class="flex-1">Saved Collections</span>
+        </a>
+
+        <% if(user.role==='admin' || user.role==='seller' ) { %>
+            <div class="pt-2">
+                <a href="/admin/my-store"
+                    class="flex items-center gap-3 px-5 py-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/30 text-gray-900 dark:text-gray-100 font-bold text-xs border border-gray-100 dark:border-gray-700 group">
+                    <i class="fas fa-store text-sm opacity-80"></i>
+                    <span class="flex-1">Vendor Panel</span>
+                    <i class="fas fa-external-link-alt text-[8px] opacity-30"></i>
+                </a>
+            </div>
+            <% } %>
+
+                <div class="h-px bg-gray-50 dark:bg-gray-700 my-2 mx-2"></div>
+
+                <a href="/logout"
+                    class="flex items-center gap-3 px-5 py-3.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 font-bold text-xs transition-all">
+                    <i class="fas fa-sign-out-alt text-sm opacity-80"></i>
+                    <span class="flex-1">Sign Out</span>
+                </a>
+    </nav>
+</div>

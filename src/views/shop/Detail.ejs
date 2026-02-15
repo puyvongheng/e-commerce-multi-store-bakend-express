@@ -1,0 +1,87 @@
+<% const hasVariants=product.productVariants && product.productVariants.length> 0;
+    const totalVariantQty = hasVariants ? product.productVariants.reduce((sum, v) => sum + (v.qty || 0), 0) : 0;
+    const hasOverallStock = (hasVariants ? totalVariantQty : product.qty) > 0;
+    const initialStockDisplay = hasVariants ? totalVariantQty : product.qty;
+    %>
+
+    <div class="bg-gray-50 min-h-screen dark:bg-gray-900 pb-20">
+        <!-- Breadcrumbs -->
+        <%- include('./components/product/Breadcrumb') %>
+
+            <!-- Main Product Section -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="rounded-[32px] shadow-sm  border-gray-100 overflow-hidden dark:border-gray-700">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+
+                        <!-- Left: Image Gallery -->
+                        <%- include('./components/product/ImageGallery') %>
+
+                            <!-- Right: Product Information -->
+                            <%- include('./components/product/ProductInfo', { hasOverallStock, initialStockDisplay }) %>
+
+                    </div>
+                </div>
+
+                <!-- Secondary Info Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-12">
+
+                    <!-- Store & Information -->
+                    <div class="lg:col-span-4 space-y-8">
+                        <!-- Store Info Card -->
+                        <%- include('./components/product/StoreInfo') %>
+
+
+                    </div>
+                </div>
+
+                <!-- Related Products Section -->
+                <%- include('./components/product/RelatedProducts') %>
+            </div>
+
+    </div>
+
+    <%- include('./components/product/ProductScript') %>
+
+        <style>
+            .markdown-content strong {
+                font-weight: 700;
+                color: #111827;
+            }
+
+            .dark .markdown-content strong {
+                color: #ffffff;
+            }
+
+            .markdown-content em {
+                font-style: italic;
+                opacity: 0.9;
+            }
+
+            .markdown-content ul,
+            .markdown-content ol {
+                margin: 1rem 0;
+                padding-left: 1.25rem;
+            }
+
+            .markdown-content li {
+                margin-bottom: 0.5rem;
+            }
+
+            .markdown-content h1 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            .markdown-content h2 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin-bottom: 0.75rem;
+            }
+
+            .markdown-content h3 {
+                font-size: 1.125rem;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+            }
+        </style>

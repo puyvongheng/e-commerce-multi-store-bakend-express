@@ -1,0 +1,441 @@
+<link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">
+<script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+
+<div id="printableArea"
+    class="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000 print:max-w-none print:space-y-4 print:animate-none">
+    <!-- Header (Non-Print) -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
+        <div class="flex items-center gap-5">
+            <a href="/admin/orders"
+                class="w-11 h-11 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-indigo-600 hover:border-indigo-100 dark:hover:border-indigo-900 shadow-sm transition-all group">
+                <i class="fas fa-arrow-left text-sm group-hover:-translate-x-0.5 transition-transform"></i>
+            </a>
+            <div>
+                <div class="flex items-center gap-3 mb-1">
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+                        ការបញ្ជាទិញ #<%= order.orderNumber %>
+                    </h2>
+                    <% const statusConfig={ 'pending' : { color: 'amber' , icon: 'fa-clock' , kh: 'រង់ចាំ'
+                        }, 'processing' : { color: 'blue' , icon: 'fa-cog' , kh: 'រៀបចំ' }, 'shipped' : {
+                        color: 'violet' , icon: 'fa-shipping-fast' , kh: 'ដឹកញ្ជូន' }, 'delivered' : { color: 'emerald'
+                        , icon: 'fa-check' , kh: 'ដល់ដៃ' }, 'completed' : { color: 'emerald' , icon: 'fa-check-double' ,
+                        kh: 'ជោគជ័យ' }, 'cancelled' : { color: 'rose' , icon: 'fa-times' , kh: 'បោះបង់' } }; const
+                        config=statusConfig[order.status] || { color: 'gray' , icon: 'fa-question' , kh: order.status };
+                        %>
+                        <span
+                            class="px-2.5 py-1 bg-<%= config.color %>-50 dark:bg-<%= config.color %>-950/30 text-<%= config.color %>-600 dark:text-<%= config.color %>-400 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-<%= config.color %>-100 dark:border-<%= config.color %>-900/50">
+                            <%= config.kh %>
+                        </span>
+                </div>
+                <div class="flex items-center gap-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    <span class="flex items-center gap-2">
+                        <i class="far fa-calendar"></i>
+                        <%= new Date(order.createdAt).toLocaleString() %>
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-tag"></i>
+                        <%= order.orderItems.length %> មុខទំនិញ
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="printOrder()"
+                class="px-5 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-[11px] font-bold uppercase tracking-wider hover:bg-gray-50 dark:hover:bg-gray-700 transition-all shadow-sm flex items-center gap-2 group">
+                <i class="fas fa-print text-[10px]"></i> បោះពុម្ពវិក្កយបត្រ
+            </button>
+        </div>
+    </div>
+
+    <!-- Printable Invoice Header (Only visible on print) -->
+    <div class="hidden print:block mb-8 text-center border-b border-gray-200 pb-6 print:border-black">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight mb-2">វិក្កយបត្រ / INVOICE</h1>
+        <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Order Ref: #<%= order.orderNumber %>
+        </p>
+        <p class="text-xs text-gray-400 mt-1">
+            <%= new Date(order.createdAt).toLocaleString() %>
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 print:block print:gap-0">
+        <!-- Main Content (Items & Totals) -->
+        <div class="lg:col-span-2 space-y-8 print:space-y-4">
+
+            <!-- Items Card -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden print:shadow-none print:border-none print:rounded-none">
+                <div
+                    class="px-8 py-5 border-b border-gray-50 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 print:bg-transparent print:px-0 print:py-2 print:border-black">
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
+                        <i class="fas fa-box-open text-indigo-500 text-xs print:hidden"></i> បញ្ជីទំនិញ
+                    </h3>
+                </div>
+                <div class="divide-y divide-gray-50 dark:divide-gray-700 print:divide-dashed print:divide-gray-300">
+                    <% order.orderItems.forEach(item=> { %>
+                        <div
+                            class="p-8 flex items-center gap-6 group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all print:px-0 print:py-2 print:hover:bg-transparent">
+                            <% const placeholderUrl=`https://ui-avatars.com/api/?name=${item.product ?
+                                encodeURIComponent(item.product.name) : 'Product' }&background=e0e7ff&color=4f46e5`; %>
+                                <div
+                                    class="w-16 h-16 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 p-1 flex-shrink-0 transition-transform group-hover:scale-105 print:hidden">
+                                    <img src="/uploads/<%= item.product ? item.product.image : 'placeholder.png' %>"
+                                        alt="<%= item.product ? item.product.name : 'Unknown' %>"
+                                        class="w-full h-full object-cover rounded-lg"
+                                        onerror="this.src='<%= placeholderUrl %>';">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4
+                                        class="font-bold text-gray-900 dark:text-white text-sm tracking-tight mb-1.5 truncate print:text-black print:mb-1 print:text-xs">
+                                        <%= item.product ? item.product.name : 'ទំនិញមិនស្គាល់អត្តសញ្ញាណ' %>
+                                    </h4>
+                                    <% if(item.productVariant && item.productVariant.variantOptions &&
+                                        item.productVariant.variantOptions.length> 0) { %>
+                                        <div class="mb-2 flex flex-wrap gap-x-4 gap-y-1">
+                                            <% item.productVariant.variantOptions.forEach(opt=> { %>
+                                                <% if (opt.attributeOption && opt.attributeOption.attribute) { %>
+                                                    <div
+                                                        class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 print:text-black">
+                                                        <span class="text-gray-400 print:text-black">
+                                                            <%= opt.attributeOption.attribute.name %>:
+                                                        </span>
+                                                        <span class="text-gray-700 dark:text-gray-300 print:text-black">
+                                                            <%= opt.attributeOption.value %>
+                                                        </span>
+                                                    </div>
+                                                    <% } %>
+                                                        <% }) %>
+                                        </div>
+                                        <% } %>
+                                            <div class="flex items-center gap-3 print:block print:gap-0">
+                                                <span
+                                                    class="px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase tracking-wide print:p-0 print:bg-transparent print:text-black">
+                                                    Qty: <%= item.quantity %>
+                                                </span>
+                                                <span
+                                                    class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest print:hidden">
+                                                    Unit: $<%= parseFloat(item.price).toFixed(2) %>
+                                                </span>
+                                            </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="hidden print:inline-block text-[10px] font-mono mr-2">x $<%=
+                                            parseFloat(item.price).toFixed(2) %></span>
+                                    <div
+                                        class="font-bold text-gray-900 dark:text-white text-lg tracking-tight print:text-black print:text-sm">
+                                        $<%= parseFloat(item.subtotal).toFixed(2) %>
+                                    </div>
+                                </div>
+                        </div>
+                        <% }) %>
+                </div>
+
+                <!-- Totals -->
+                <div
+                    class="bg-gray-50/30 dark:bg-gray-900/10 p-8 space-y-4 print:bg-transparent print:px-0 print:border-t-2 print:border-black print:mt-4">
+                    <div
+                        class="flex justify-between items-center text-[11px] font-semibold uppercase tracking-wider text-gray-500 print:text-black">
+                        <span>សរុបផលិតផល (Subtotal)</span>
+                        <span class="text-sm font-bold text-gray-900 dark:text-white print:text-black">$<%=
+                                parseFloat(order.subtotal).toFixed(2) %></span>
+                    </div>
+                    <% if(order.discount> 0) { %>
+                        <div
+                            class="flex justify-between items-center text-[11px] font-semibold uppercase tracking-wider text-emerald-500 print:text-black">
+                            <span>ការបញ្ចុះតម្លៃ (Discount <%= order.coupon ? `[${order.coupon.code}]` : '' %>)</span>
+                            <span class="text-sm font-bold print:text-black">-$<%= parseFloat(order.discount).toFixed(2)
+                                    %></span>
+                        </div>
+                        <% } %>
+                            <div
+                                class="flex justify-between items-center text-[11px] font-semibold uppercase tracking-wider text-gray-500 print:text-black">
+                                <span>ថ្លៃដឹកជញ្ជូន (Shipping)</span>
+                                <span class="text-sm font-bold text-gray-900 dark:text-white print:text-black">$<%=
+                                        parseFloat(order.shipping).toFixed(2) %></span>
+                            </div>
+                            <div
+                                class="pt-6 mt-2 border-t border-gray-100 dark:border-gray-700 print:border-black print:border-dashed">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p
+                                            class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1 print:text-black">
+                                            តម្លៃសរុបចុងក្រោយ</p>
+                                        <p
+                                            class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest print:hidden">
+                                            Total Amount</p>
+                                    </div>
+                                    <span
+                                        class="text-4xl font-bold text-gray-900 dark:text-white tracking-tight print:text-black print:text-2xl">
+                                        $<%= parseFloat(order.totalPrice).toFixed(2) %>
+                                    </span>
+                                </div>
+                            </div>
+                </div>
+            </div>
+
+            <!-- Delivery Info -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 print:shadow-none print:border-none print:p-0 print:border-t print:border-black print:rounded-none">
+                <h3
+                    class="text-sm font-semibold text-gray-900 dark:text-white mb-6 flex items-center gap-2.5 print:hidden">
+                    <i class="fas fa-truck-loading text-indigo-500 text-xs"></i> ព័ត៌មានដឹកជញ្ជូន និងការទូទាត់
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 print:block print:space-y-4">
+                    <div class="flex gap-4 print:gap-0">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400 flex-shrink-0 print:hidden">
+                            <i class="fas fa-map-marker-alt text-sm"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 print:text-black">
+                                អាសយដ្ឋានដឹកជញ្ជូន</p>
+                            <p
+                                class="text-sm font-semibold text-gray-900 dark:text-white leading-relaxed print:text-black print:text-xs">
+                                <%= order.shippingAddress %>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 print:gap-0">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400 flex-shrink-0 print:hidden">
+                            <i class="fas fa-truck text-sm"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 print:text-black">
+                                សេវាដឹកជញ្ជូន (Method)</p>
+                            <p
+                                class="text-sm font-semibold text-gray-900 dark:text-white leading-relaxed print:text-black print:text-xs">
+                                <%= order.delivery_method ? order.delivery_method.name : 'Standard Delivery' %>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 print:gap-0">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400 flex-shrink-0 print:hidden">
+                            <i class="fas fa-credit-card text-sm"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 print:text-black">
+                                វិធីសាស្ត្រទូទាត់</p>
+                            <p
+                                class="text-sm font-semibold text-gray-900 dark:text-white leading-relaxed print:text-black print:text-xs">
+                                <%= order.paymentMethod ? order.paymentMethod.name : 'Standard Payment Gateway' %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden print:block mt-8 text-center pt-4 border-t border-gray-100">
+                    <p class="text-[10px] font-bold text-black uppercase tracking-widest">សូមអរគុណចំពោះការគាំទ្រ!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="space-y-8 print:hidden">
+            <!-- Customer Card -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 text-center relative overflow-hidden group">
+                <div class="relative z-10">
+                    <div
+                        class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-2xl mb-4">
+                        <%= order.user ? order.user.name.charAt(0).toUpperCase() : '?' %>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white tracking-tight mb-1">
+                        <%= order.user ? order.user.name : 'Guest User' %>
+                    </h3>
+                    <p class="text-xs font-semibold text-gray-400 mb-6">
+                        <%= order.user ? order.user.email : 'No email' %>
+                    </p>
+                    <a href="mailto:<%= order.user ? order.user.email : '' %>"
+                        class="flex items-center justify-center w-full py-3 rounded-xl border border-gray-100 dark:border-gray-700 text-[11px] font-bold uppercase tracking-wider text-gray-500 hover:border-indigo-500 hover:text-indigo-600 transition-all bg-gray-50 dark:bg-gray-900 hover:bg-white dark:hover:bg-gray-800 shadow-sm">
+                        <i class="far fa-envelope mr-2"></i> ទាក់ទងទៅអតិថិជន
+                    </a>
+                </div>
+            </div>
+
+            <!-- Status Control -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8">
+                <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <i class="fas fa-sliders-h text-indigo-500 text-[10px]"></i> គ្រប់គ្រងស្ថានភាព (Protocol Controls)
+                </h3>
+
+                <form id="statusForm" onsubmit="updateStatus(event)" class="space-y-6">
+                    <div class="space-y-2">
+                        <label
+                            class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">ស្ថានភាពបច្ចុប្បន្ន</label>
+                        <select id="status" name="status"
+                            class="w-full appearance-none bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-xl px-4 py-3 text-xs font-bold uppercase text-gray-700 dark:text-gray-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all cursor-pointer">
+                            <option value="pending" <%=order.status==='pending' ? 'selected' : '' %>> Pending (រង់ចាំ)
+                            </option>
+                            <option value="processing" <%=order.status==='processing' ? 'selected' : '' %>> Processing
+                                (រៀបចំ)</option>
+                            <option value="shipped" <%=order.status==='shipped' ? 'selected' : '' %>> Shipped
+                                (ដឹកជញ្ជូន)</option>
+                            <option value="delivered" <%=order.status==='delivered' ? 'selected' : '' %>> Delivered
+                                (ដល់ដៃ)</option>
+                            <option value="cancelled" <%=order.status==='cancelled' ? 'selected' : '' %>> Cancelled
+                                (បោះបង់)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label
+                            class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">ស្ថានភាពទូទាត់</label>
+                        <select id="paymentStatus" name="paymentStatus"
+                            class="w-full appearance-none bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-xl px-4 py-3 text-xs font-bold uppercase text-gray-700 dark:text-gray-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all cursor-pointer">
+                            <option value="pending" <%=order.paymentStatus==='pending' ? 'selected' : '' %>> Pending
+                                (រង់ចាំ)</option>
+                            <option value="paid" <%=order.paymentStatus==='paid' ? 'selected' : '' %>> Paid (បង់រួច)
+                            </option>
+                            <option value="failed" <%=order.paymentStatus==='failed' ? 'selected' : '' %>> Failed
+                                (បរាជ័យ)</option>
+                            <option value="refunded" <%=order.paymentStatus==='refunded' ? 'selected' : '' %>> Refunded
+                                (បានបង្វិល)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">Tracking
+                            ID</label>
+                        <input type="text" id="trackingNumber" value="<%= order.trackingNumber || '' %>"
+                            class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-xl px-4 py-3 text-xs font-bold text-gray-700 dark:text-gray-300 outline-none focus:border-indigo-500 transition-all placeholder:text-gray-300"
+                            placeholder="បំពេញលេខដឹកជញ្ជូន...">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold uppercase tracking-widest rounded-xl shadow-sm hover:shadow-indigo-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        រក្សាទុកការផ្លាស់ប្តូរ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function updateStatus(e) {
+        e.preventDefault();
+        const status = document.getElementById('status').value;
+        const paymentStatus = document.getElementById('paymentStatus').value;
+        const trackingNumber = document.getElementById('trackingNumber').value;
+        const btn = e.target.querySelector('button');
+        const originalText = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> កំពុងចាត់ចែង...';
+
+        try {
+            const res = await axios.post('/admin/orders/<%= order.id %>/status', {
+                status,
+                paymentStatus,
+                trackingNumber
+            });
+
+            if (res.data.success) {
+                const isDark = document.documentElement.classList.contains('dark');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'បច្ចុប្បន្នភាពជោគជ័យ',
+                    text: 'ស្ថានភាពបញ្ជាទិញត្រូវបានផ្លាស់ប្តូររួចរាល់។',
+                    background: isDark ? '#1f2937' : '#ffffff',
+                    color: isDark ? '#ffffff' : '#111827',
+                    confirmButtonColor: '#4f46e5',
+                    timer: 2000,
+                    showConfirmButton: false,
+                }).then(() => {
+                    location.reload();
+                });
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'បញ្ហាប្រតិបត្តិការ',
+                text: err.response?.data?.message || 'មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ',
+                confirmButtonColor: '#4f46e5'
+            });
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    function printOrder() {
+        printJS({
+            printable: 'printableArea',
+            type: 'html',
+            header: null,
+            css: [
+                'https://cdn.tailwindcss.com',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
+            ],
+            style: `
+                @media print {
+                    img, .print\\:hidden, .w-16.h-16 { display: none !important; }
+                    #printableArea { color: #000 !important; background: #fff !important; }
+                    .divide-y > * + * { border-top: 1.5px solid #000 !important; border-top-style: border-dashed !important; }
+                    .p-8 { padding: 1.5rem 0 !important; }
+                    .bg-gray-50\\/30, .bg-gray-50, .dark\\:bg-gray-800, .dark\\:bg-gray-900\\/10 { background-color: transparent !important; }
+                    .text-gray-900, .dark\\:text-white, .text-gray-700 { color: #000 !important; }
+                    .text-indigo-600, .text-indigo-500, .text-blue-600, .text-emerald-500 { color: #000 !important; font-weight: bold !important; }
+                    .border, .border-gray-100, .dark\\:border-gray-700 { border-color: #eee !important; }
+                    .rounded-2xl, .rounded-xl { border-radius: 0 !important; }
+                    #printableArea { width: 100% !important; margin: 0 !important; padding: 20px !important; }
+                    .flex-1 { flex: 1 1 0% !important; }
+                    .text-right { text-align: right !important; }
+                    * { -webkit-print-color-adjust: exact !important; color-adjust: exact !important; font-family: 'Inter', sans-serif !important; }
+                }
+            `,
+            scanStyles: false,
+            targetStyles: ['*']
+        });
+    }
+</script>
+
+<style media="print">
+    @page {
+        margin: 0.5cm;
+    }
+
+    body {
+        background-color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    header,
+    nav,
+    #sidebar,
+    .sidebar,
+    #main-header,
+    #sidebar-backdrop,
+    #mobile-menu-button,
+    .no-print {
+        display: none !important;
+    }
+
+    #main-content,
+    main,
+    .max-w-6xl {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+</style>
+
+<style>
+    select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25em 1.25em;
+    }
+</style>

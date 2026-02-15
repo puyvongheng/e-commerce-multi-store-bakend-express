@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table QR Code Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-gradient-to-br from-orange-50 to-red-50 min-h-screen p-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+            <div
+                class="w-20 h-20 bg-gradient-to-br from-orange-500 to-red-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl">
+                <i class="fas fa-qrcode text-white text-4xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-3">Table QR Code Generator</h1>
+            <p class="text-gray-600 text-lg">Print these QR codes and place them on your restaurant tables</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Store Selection</h2>
+                <p class="text-gray-600">Select a store to generate QR codes for its tables</p>
+            </div>
+            <div class="flex gap-4 mb-6">
+                <select id="storeSelect"
+                    class="flex-1 px-6 py-4 border-2 border-gray-300 rounded-xl text-lg focus:outline-none focus:border-orange-500 transition-colors">
+                    <option value="">Loading stores...</option>
+                </select>
+                <button onclick="loadTables()"
+                    class="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Load Tables
+                </button>
+            </div>
+
+            <div class="border-t pt-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Server URL</h2>
+                <p class="text-gray-600 mb-4">Update this to match your server address</p>
+                <div class="flex gap-4">
+                    <input type="text" id="baseUrl" value="http://localhost:4000/menu"
+                        class="flex-1 px-6 py-4 border-2 border-gray-300 rounded-xl text-lg focus:outline-none focus:border-orange-500 transition-colors">
+                    <button onclick="regenerateAllQR()"
+                        class="px-8 py-4 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95">
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Regenerate All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="text-center py-12 hidden">
+            <i class="fas fa-spinner fa-spin text-4xl text-orange-500 mb-4"></i>
+            <p class="text-gray-600">Loading tables...</p>
+        </div>
+
+        <div id="qr-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- QR codes will be generated here -->
+        </div>
+
+        <div class="mt-12 bg-blue-50 border-2 border-blue-200 rounded-2xl p-6">
+            <h3 class="font-bold text-blue-900 mb-3 flex items-center gap-2">
+                <i class="fas fa-info-circle"></i>
+                How to Use
+            </h3>
+            <ul class="space-y-2 text-blue-800">
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check text-blue-600 mt-1"></i>
+                    <span>Select your store from the dropdown and click "Load Tables"</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check text-blue-600 mt-1"></i>
+                    <span>Click on any QR code card to download it as an image</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check text-blue-600 mt-1"></i>
+                    <span>Print the QR codes and laminate them for durability</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check text-blue-600 mt-1"></i>
+                    <span>Place each QR code on its corresponding table</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check text-blue-600 mt-1"></i>
+                    <span>Customers scan the QR code to automatically open the menu for their table</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentTables = [];
+        let currentStore = null;
+
+        // Load stores on page load
+        async function loadStores() {
+            try {
+                // For now, we'll use a simple approach - you can extend this to fetch all stores
+                const storeSelect = document.getElementById('storeSelect');
+                storeSelect.innerHTML = '<option value="1">Demo Restaurant (Store #1)</option>';
+                storeSelect.value = "1";
+            } catch (error) {
+                console.error("Error loading stores:", error);
+            }
+        }
+
+        // Load tables for selected store
+        async function loadTables() {
+            const storeId = document.getElementById('storeSelect').value;
+            if (!storeId) {
+                alert("Please select a store");
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('qr-container');
+
+            loading.classList.remove('hidden');
+            container.innerHTML = '';
+
+            try {
+                const response = await fetch(`/api/tables/store/${storeId}`);
+                const data = await response.json();
+
+                if (data.success && data.tables) {
+                    currentTables = data.tables;
+                    currentStore = storeId;
+                    generateAllQR();
+                } else {
+                    alert("No tables found for this store. Please create tables first.");
+                }
+            } catch (error) {
+                console.error("Error loading tables:", error);
+                alert("Failed to load tables. Please try again.");
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function generateAllQR() {
+            const container = document.getElementById('qr-container');
+            const baseUrl = document.getElementById('baseUrl').value;
+            container.innerHTML = '';
+
+            if (currentTables.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <i class="fas fa-table text-gray-300 text-6xl mb-4"></i>
+                        <p class="text-gray-500 text-lg">No tables available. Please select a store and load tables.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            currentTables.forEach(table => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transition-all cursor-pointer transform hover:scale-105';
+                card.onclick = () => downloadQR(table);
+
+                card.innerHTML = `
+                    <div class="text-center mb-4">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-xl font-bold mb-4">
+                            <i class="fas fa-table"></i>
+                            ${table.tableName || `Table ${table.tableNumber}`}
+                        </div>
+                        ${table.capacity ? `<p class="text-sm text-gray-600"><i class="fas fa-users mr-1"></i>${table.capacity} seats</p>` : ''}
+                    </div>
+                    <div id="qr-${table.id}" class="flex justify-center mb-4"></div>
+                    <div class="text-center">
+                        <p class="text-sm text-gray-600 font-mono break-all mb-2">${baseUrl}?store=${currentStore}&table=${table.tableNumber}</p>
+                        <button class="mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition-colors">
+                            <i class="fas fa-download mr-2"></i>Download
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                // Generate QR code
+                new QRCode(document.getElementById(`qr-${table.id}`), {
+                    text: `${baseUrl}?store=${currentStore}&table=${table.tableNumber}`,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            });
+        }
+
+        function regenerateAllQR() {
+            if (currentTables.length === 0) {
+                alert("Please load tables first");
+                return;
+            }
+            generateAllQR();
+        }
+
+        function downloadQR(table) {
+            const qrDiv = document.getElementById(`qr-${table.id}`);
+            const canvas = qrDiv.querySelector('canvas');
+
+            if (canvas) {
+                // Create a new canvas with padding and table info
+                const finalCanvas = document.createElement('canvas');
+                const ctx = finalCanvas.getContext('2d');
+                const padding = 40;
+                const textHeight = 80;
+
+                finalCanvas.width = canvas.width + (padding * 2);
+                finalCanvas.height = canvas.height + (padding * 2) + textHeight;
+
+                // White background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+                // Draw QR code
+                ctx.drawImage(canvas, padding, padding);
+
+                // Draw table info
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold 32px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(table.tableName || `Table ${table.tableNumber}`, finalCanvas.width / 2, canvas.height + padding + 45);
+
+                if (table.capacity) {
+                    ctx.font = '20px Arial';
+                    ctx.fillStyle = '#666666';
+                    ctx.fillText(`${table.capacity} seats`, finalCanvas.width / 2, canvas.height + padding + 70);
+                }
+
+                // Download
+                const link = document.createElement('a');
+                link.download = `table-${table.tableNumber}-qr.png`;
+                link.href = finalCanvas.toDataURL();
+                link.click();
+            }
+        }
+
+        // Initialize on page load
+        loadStores();
+    </script>
+</body>
+
+</html>

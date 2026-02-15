@@ -1,0 +1,25 @@
+<!-- Modern Pagination -->
+<% if(totalPages> 1) { %>
+    <div class="mt-20 flex items-center justify-center gap-3">
+        <% if(currentPage> 1) { %>
+            <a href="/shop?page=<%= currentPage - 1 %><%= search ? '&search='+search : '' %><%= categoryId ? '&category='+categoryId : '' %><%= sortBy ? '&sortBy='+sortBy : '' %>"
+                class="w-14 h-14 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:bg-orange-600 hover:text-white transition-all shadow-sm">
+                <i class="fas fa-chevron-left text-xs"></i>
+            </a>
+            <% } %>
+
+                <% for(let i=1; i <=totalPages; i++) { %>
+                    <a href="/shop?page=<%= i %><%= search ? '&search='+search : '' %><%= categoryId ? '&category='+categoryId : '' %><%= sortBy ? '&sortBy='+sortBy : '' %>"
+                        class="w-14 h-14 rounded-2xl flex items-center justify-center text-sm font-black transition-all shadow-lg <%= i === currentPage ? 'bg-orange-600 text-white shadow-orange-500/30' : 'bg-white dark:bg-gray-800 text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700' %>">
+                        <%= i %>
+                    </a>
+                    <% } %>
+
+                        <% if(currentPage < totalPages) { %>
+                            <a href="/shop?page=<%= currentPage + 1 %><%= search ? '&search='+search : '' %><%= categoryId ? '&category='+categoryId : '' %><%= sortBy ? '&sortBy='+sortBy : '' %>"
+                                class="w-14 h-14 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:bg-orange-600 hover:text-white transition-all shadow-sm">
+                                <i class="fas fa-chevron-right text-xs"></i>
+                            </a>
+                            <% } %>
+    </div>
+    <% } %>

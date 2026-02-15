@@ -1,0 +1,877 @@
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+
+    <%- include('../../components/SectionHeader/SectionHeader', { title: 'ការគ្រប់គ្រងហាង' ,
+        description: '     គ្រប់គ្រង និងតាមដានបញ្ជីអាជីវកម្មទាំងអស់នៅក្នុងប្រព័ន្ធ' }) %>
+
+        <!-- 
+            <%- include('../../components/Button/Button', { label: 'បន្ថែមប្រភេទផលិតផលថ្មី' , type: 'primary' ,
+                size: 'md' , icon: 'fa fa-plus' , onclick: "openModal('createModal')" }) %> -->
+
+
+
+        <button onclick="openModal('createStoreModal')"
+            class="bg-gray-900 dark:bg-white dark:text-gray-900 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm flex items-center gap-2 group">
+            <i class="fas fa-plus text-[10px] group-hover:rotate-90 transition-transform"></i> បើកដំណើរការអាជីវកម្មថ្មី
+        </button>
+</div>
+
+<!-- Stores Portal Table -->
+<div
+    class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-300 dark:border-gray-700 overflow-hidden">
+    <div
+        class="px-8 py-5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between bg-gray-50/30 dark:bg-gray-900/10">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2.5">
+            <i class="fas fa-store text-orange-500 text-xs"></i> អាជីវកម្មសកម្ម
+        </h3>
+        <div class="flex items-center gap-4">
+            <div class="relative group">
+                <i
+                    class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] group-focus-within:text-orange-500 transition-colors"></i>
+                <input type="text" id="storeSearchInput" placeholder="ស្វែងរកអាជីវកម្ម..."
+                    class="pl-9 pr-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-[11px] font-medium focus:outline-none focus:border-orange-500/50 focus:ring-4 focus:ring-orange-500/5 transition-all w-48 md:w-64">
+            </div>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto no-scrollbar">
+        <table class="w-full text-left" id="storesTable">
+            <thead>
+                <tr
+                    class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold border-b border-gray-300 dark:border-gray-700 uppercase tracking-wider">
+                    <th class="px-8 py-6">អត្តសញ្ញាណអាជីវកម្ម</th>
+                    <th class="px-6 py-6 text-center">ម្ចាស់គណនី</th>
+                    <th class="px-6 py-6">ទិន្នន័យហិរញ្ញវត្ថុ</th>
+                    <th class="px-6 py-6">ស្ថានភាពប្រតិបត្តិការ</th>
+                    <th class="px-8 py-6 text-right">ស្ថានីយគ្រប់គ្រង</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                <% stores.forEach(s=> { %>
+                    <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                        <td class="px-8 py-5">
+
+                            <a href="/shop/store/<%= s.id %>" target="_blank">
+
+
+
+
+                                <div class="flex items-center gap-4">
+                                    <div class="relative flex-shrink-0 group-hover:scale-105 transition-transform">
+                                        <div
+                                            class="w-12 h-12 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-1 shadow-sm overflow-hidden">
+                                            <img src="/uploads/stores/<%= s.logo || 'placeholder-logo.png' %>"
+                                                class="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal rounded-lg"
+                                                onerror="this.src='https://ui-avatars.com/api/?name=<%= encodeURIComponent(s.name) %>&background=fff7ed&color=f97316'">
+                                        </div>
+                                        <span
+                                            class="absolute -bottom-1 -right-1 w-3.5 h-3.5 border-2 border-white dark:border-gray-800 rounded-full shadow-sm <%= s.isActive ? 'bg-emerald-500' : 'bg-gray-300' %>"></span>
+                                    </div>
+                                    <div class="max-w-[200px]">
+                                        <p
+                                            class="text-xs font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-1.5 truncate">
+                                            <%= s.name %>
+                                                <% if(s.isVerified) { %>
+                                                    <i class="fas fa-check-circle text-blue-500 text-[10px]"
+                                                        title="ផ្ទៀងផ្ទាត់រួច"></i>
+                                                    <% } %>
+                                        </p>
+                                        <p class="text-[10px] text-gray-400 font-medium truncate">
+                                            <%= s.address || 'មិនមានអាសយដ្ឋាន' %>
+                                        </p>
+                                    </div>
+                                </div>
+
+                            </a>
+                        </td>
+                        <td class="px-6 py-5">
+                            <% if(s.user) { %>
+                                <div class="flex flex-col items-center">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-900 flex items-center justify-center text-[10px] font-bold text-gray-500 border border-gray-200 dark:border-gray-700 mb-1">
+                                        <%= s.user.name.charAt(0).toUpperCase() %>
+                                    </div>
+                                    <div class="text-center max-w-[120px]">
+                                        <p class="text-[10px] font-bold text-gray-700 dark:text-gray-300 truncate">
+                                            <%= s.user.name %>
+                                        </p>
+                                        <p class="text-[8px] text-gray-400 font-medium truncate">
+                                            <%= s.user.email %>
+                                        </p>
+                                    </div>
+                                </div>
+                                <% } else { %>
+                                    <div class="text-center">
+                                        <span
+                                            class="inline-flex px-2 py-0.5 bg-rose-50 dark:bg-rose-950/30 text-rose-500 text-[9px] font-bold uppercase tracking-wider rounded-md border border-rose-100 dark:border-rose-900/50">គ្មានម្ចាស់</span>
+                                    </div>
+                                    <% } %>
+                        </td>
+                        <td class="px-6 py-5">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">សាច់ប្រាក់:</span>
+                                    <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 font-mono">$
+                                        <%= s.walletBalance.toFixed(2) %>
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">ចំណូល:</span>
+                                    <span class="text-[10px] font-bold text-gray-700 dark:text-gray-300">$<%=
+                                            s.totalEarnings.toFixed(2) %></span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-5">
+                            <% if(s.isActive) { %>
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-emerald-100 dark:border-emerald-900/50">
+                                    <span class="w-1 h-1 bg-emerald-500 rounded-full animate-pulse"></span>
+                                    សកម្ម
+                                </span>
+                                <% } else { %>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-500 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-gray-100 dark:border-gray-800">
+                                        <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                                        បិទ
+                                    </span>
+                                    <% } %>
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button data-id="<%= s.id %>" data-name="<%= s.name %>" onclick="handleHistory(this)"
+                                    class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-all flex items-center justify-center"
+                                    title="View History">
+                                    <i class="fas fa-history text-[10px]"></i>
+                                </button>
+                                <button data-store-id="<%= s.id %>" data-store-name="<%= s.name %>"
+                                    data-store-balance="<%= s.walletBalance %>" onclick="initWithdraw(this)"
+                                    class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-all flex items-center justify-center"
+                                    title="Withdraw Funds">
+                                    <i class="fas fa-hand-holding-usd text-[10px]"></i>
+                                </button>
+
+                                <button onclick="editStoreRecord('<%= s.id %>')"
+                                    class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-all flex items-center justify-center">
+                                    <i class="fas fa-edit text-[10px]"></i>
+                                </button>
+                                <button onclick="deleteStore('<%= s.id %>')"
+                                    class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all flex items-center justify-center">
+                                    <i class="fas fa-trash-alt text-[10px]"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+
+                        <% if(stores.length===0) { %>
+                            <tr>
+                                <td colspan="5" class="px-10 py-24 text-center">
+                                    <div
+                                        class="w-16 h-16 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200 dark:text-gray-700">
+                                        <i class="fas fa-store-slash text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">
+                                        មិនមានអាជីវកម្មបានចុះឈ្មោះទេ</h4>
+                                    <p class="text-[11px] text-gray-400 font-medium max-w-xs mx-auto">
+                                        មជ្ឈមណ្ឌលទីផ្សារបច្ចុប្បន្នគ្មានអាជីវកម្មសកម្មឡើយ។</p>
+                                </td>
+                            </tr>
+                            <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+<!-- Create Store Modal -->
+<div id="createStoreModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('createStoreModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-2xl w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">បើកដំណើរការអាជីវកម្ម</h3>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">
+                            បំពេញព័ត៌មានខាងក្រោមដើម្បីបង្កើតចំណុចលក់ថ្មី</p>
+                    </div>
+                    <button onclick="closeModal('createStoreModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="createStoreForm" enctype="multipart/form-data" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="md:col-span-2">
+                            <!-- <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ឈ្មោះអាជីវកម្ម</label>
+                            <input type="text" name="name" required
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none"
+                                placeholder="ឧទាហរណ៍៖ TITAN TECH STORE"> -->
+
+
+                            <%- include('../../components/form/Label', { text: 'ឈ្មោះអាជីវកម្ម' }) %>
+
+
+
+                                <%- include('../../components/form/input', { type: 'text' , name: 'name' ,
+                                    placeholder: ' ឈ្មោះផលិតផល' , value: '' }) %>
+
+
+
+
+
+
+
+
+                        </div>
+                        <div>
+                            <!-- <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ប្រភេទអាជីវកម្ម</label>
+                                     <select name="businessType"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none appearance-none cursor-pointer">
+                                <option value="General">ទូទៅ (General)</option>
+                                <option value="Food">ម្ហូបអាហារ & ភេសជ្ជៈ</option>
+                                <option value="Electronics">អេឡិចត្រូនិច</option>
+                                <option value="Fashion">សម្លៀកបំពាក់</option>
+                                <option value="Services">សេវាកម្ម</option>
+                            </select> -->
+
+
+                            <%- include('../../components/form/Label', { text: 'ប្រភេទអាជីវកម្ម' }) %>
+
+                                <%- include('../../components/form/Select', { name: 'businessType' ,
+                                    placeholder: 'ប្រភេទអាជីវកម្ម' , value: '' , options: [ { value: 'General' ,
+                                    label: 'ទូទៅ (General)' }, { value: 'Food' , label: 'ម្ហូបអាហារ & ភេសជ្ជៈ' }, {
+                                    value: 'Electronics' , label: 'អេឡិចត្រូនិច' }, { value: 'Fashion' ,
+                                    label: 'សម្លៀកបំពាក់' }, { value: 'Services' , label: 'សេវាកម្ម' } ] }) %>
+
+
+
+                        </div>
+                        <div class="relative user-search-container">
+                            <%- include('../../components/form/Label', { text: 'ម្ចាស់គណនី' }) %>
+                                <input type="text" id="createUserSearch" placeholder="ស្វែងរកតាមឈ្មោះ ឬអ៊ីមែល..." class="w-full px-3 py-2 text-sm border rounded-full
+         bg-white dark:bg-gray-900
+         dark:text-white
+         border-gray-200 dark:border-gray-700
+         focus:ring-2 focus:ring-orange-500 focus:outline-none">
+
+
+
+                                <input type="hidden" name="userId" id="createUserId">
+                                <div id="createUserDropdown"
+                                    class="absolute z-[110] left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl max-h-60 overflow-y-auto hidden no-scrollbar">
+                                    <% users.forEach(u=> { %>
+                                        <div class="user-option px-4 py-3 hover:bg-orange-50 dark:hover:bg-orange-950/30 cursor-pointer transition-all border-b border-gray-50 dark:border-gray-700 last:border-0"
+                                            data-id="<%= u.id %>" data-name="<%= u.name.toUpperCase() %>"
+                                            data-email="<%= u.email.toLowerCase() %>">
+                                            <p class="text-xs font-bold text-gray-900 dark:text-white mb-0.5">
+                                                <%= u.name %>
+                                            </p>
+                                            <p class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">
+                                                <%= u.email %>
+                                            </p>
+                                        </div>
+                                        <% }) %>
+                                            <div class="no-results hidden px-4 py-6 text-center">
+                                                <p
+                                                    class="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
+                                                    រកមិនឃើញម្ចាស់គណនី</p>
+                                            </div>
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="md:col-span-2">
+
+                            <%- include('../../components/form/Label', { text: 'អាសយដ្ឋានទីតាំង' }) %>
+
+                                <!-- <textarea name="address" rows="2" placeholder="បំពេញអាសយដ្ឋានហាង..."
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none resize-none"></textarea>
+                     -->
+                                <%- include('../../components/form/textarea', { name: 'address' ,
+                                    placeholder: 'អាសយដ្ឋានទីតាំង' , value: '' }) %>
+
+
+                        </div>
+                        <div>
+
+
+                            <%- include('../../components/form/Label', { text: 'Telegram Bot Token' }) %>
+
+                                <div class="relative">
+                                    <i
+                                        class="fas fa-robot absolute left-4 top-1/2 -translate-y-1/2 text-orange-400 text-sm"></i>
+                                    <input type="text" name="telegramBotToken" placeholder="Bot Token"
+                                        class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none font-mono">
+
+
+
+                                </div>
+                        </div>
+                        <div>
+
+
+                            <%- include('../../components/form/Label', { text: 'Telegram Group ID' }) %>
+
+
+                                <div class="relative">
+                                    <i
+                                        class="fas fa-users absolute left-4 top-1/2 -translate-y-1/2 text-blue-400 text-sm"></i>
+                                    <input type="text" name="telegramGroupId" placeholder="-100..."
+                                        class="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none font-mono">
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ស្ថានភាពផ្ទៀងផ្ទាត់</label>
+                            <select name="isVerified"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none appearance-none cursor-pointer">
+                                <option value="false">មិនទាន់ផ្ទៀងផ្ទាត់</option>
+                                <option value="true">អាជីវកម្មបានផ្ទៀងផ្ទាត់</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">និមិត្តសញ្ញា
+                                (Logo)</label>
+                            <div
+                                class="group relative w-full h-20 bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all hover:border-orange-500">
+                                <i class="fas fa-image text-lg text-gray-300 group-hover:text-orange-500 mb-1"></i>
+                                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">បញ្ចូល
+                                    Logo</span>
+                                <input type="file" name="logo" accept="image/*"
+                                    class="absolute inset-0 opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">រូបភាពគ្របដណ្តប់
+                                (Cover)</label>
+                            <div
+                                class="group relative w-full h-20 bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all hover:border-blue-500">
+                                <i class="fas fa-panorama text-lg text-gray-300 group-hover:text-blue-500 mb-1"></i>
+                                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">បញ្ចូលរូប
+                                    Cover</span>
+                                <input type="file" name="coverImage" accept="image/*"
+                                    class="absolute inset-0 opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="closeModal('createStoreModal')"
+                            class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                        <button type="submit"
+                            class="flex-1 py-3.5 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm active:scale-95">បញ្ជាក់ប្រតិបត្តិការ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Store Modal -->
+<div id="editStoreModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('editStoreModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-2xl w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">កែប្រែអាជីវកម្ម</h3>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">កែប្រែព័ត៌មានមូលដ្ឋានរបស់ហាង</p>
+                    </div>
+                    <button onclick="closeModal('editStoreModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="editStoreForm" enctype="multipart/form-data" class="space-y-6">
+                    <input type="hidden" name="id" id="editStoreId">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="md:col-span-2">
+
+
+                            <%- include('../../components/form/label', { text: 'ឈ្មោះអាជីវកម្ម' }) %>
+
+                                <%- include('../../components/form/input', { name: 'name' , id: 'editStoreName' ,
+                                    type: 'text' , placeholder: 'ឈ្មោះអាជីវកម្ម' , value: '' }) %>
+
+                        </div>
+                        <div>
+                            <!-- <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ប្រភេទអាជីវកម្ម</label>
+
+
+                            <select name="businessType" id="editStoreType"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none appearance-none cursor-pointer">
+                                <option value="General">ទូទៅ (General)</option>
+                                <option value="Food">ម្ហូបអាហារ & ភេសជ្ជៈ</option>
+                                <option value="Electronics">អេឡិចត្រូនិច</option>
+                                <option value="Fashion">សម្លៀកបំពាក់</option>
+                                <option value="Services">សេវាកម្ម</option>
+
+                            </select> -->
+
+
+
+                            <%- include('../../components/form/label', { text: 'ប្រភេទអាជីវកម្ម' }) %>
+
+
+                                <%- include('../../components/form/Select', { id: 'editStoreType' , name: 'businessType'
+                                    , value: '' , options: [ { value: 'General' , label: 'ទូទៅ (General)' } , {
+                                    value: 'Food' , label: 'ម្ហូបអាហារ & ភេសជ្ជៈ' } , { value: 'Electronics' ,
+                                    label: 'អេឡិចត្រូនិច' } , { value: 'Fashion' , label: 'សម្លៀកបំពាក់' } , {
+                                    value: 'Services' , label: 'សេវាកម្ម' } ] }) %>
+
+
+
+
+                        </div>
+                        <div class="relative user-search-container">
+                            <%- include('../../components/form/label', { text: 'ម្ចាស់គណនី' }) %>
+
+                                <input type="text" id="editUserSearch" placeholder="ស្វែងរកតាមឈ្មោះ ឬអ៊ីមែល..." class="w-full px-3 py-2 text-sm border rounded-full
+         bg-white dark:bg-gray-900
+         dark:text-white
+         border-gray-200 dark:border-gray-700
+         focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                                <input type="hidden" name="userId" id="editStoreUserId">
+                                <div id="editUserDropdown"
+                                    class="absolute z-[110] left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl max-h-60 overflow-y-auto hidden no-scrollbar">
+                                    <% users.forEach(u=> { %>
+                                        <div class="user-option px-4 py-3 hover:bg-orange-50 dark:hover:bg-orange-950/30 cursor-pointer transition-all border-b border-gray-50 dark:border-gray-700 last:border-0"
+                                            data-id="<%= u.id %>" data-name="<%= u.name.toUpperCase() %>"
+                                            data-email="<%= u.email.toLowerCase() %>">
+                                            <p class="text-xs font-bold text-gray-900 dark:text-white mb-0.5">
+                                                <%= u.name %>
+                                            </p>
+                                            <p class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">
+                                                <%= u.email %>
+                                            </p>
+                                        </div>
+                                        <% }) %>
+                                            <div class="no-results hidden px-4 py-6 text-center">
+                                                <p
+                                                    class="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
+                                                    រកមិនឃើញម្ចាស់គណនី</p>
+                                            </div>
+                                </div>
+                        </div>
+                    </div>
+
+                    <div>
+
+
+                        <%- include('../../components/form/label', { text: 'អាសយដ្ឋាដ្ឋាន' }) %>
+
+                            <%- include('../../components/form/textarea', { name: 'address' , id: 'editStoreAddress' ,
+                                rows: 2 , placeholder: 'អាសយដ្ឋាដ្ឋាន' , value: '' }) %>
+
+
+
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div>
+                            <%- include('../../components/form/label', { text: 'Bot Token' }) %>
+                                <input type="text" name="telegramBotToken" id="editStoreBotToken"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none font-mono">
+                        </div>
+                        <div>
+                            <%- include('../../components/form/label', { text: 'Group ID' }) %>
+                                <input type="text" name="telegramGroupId" id="editStoreGroupId"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none font-mono">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <%- include('../../components/form/label', { text: 'ស្ថានភាពផ្ទៀងផ្ទាត់' }) %>
+                                <select name="isVerified" id="editStoreVerified"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-blue-500 transition-all outline-none appearance-none cursor-pointer">
+                                    <option value="false">មិនទាន់ផ្ទៀងផ្ទាត់</option>
+                                    <option value="true">អាជីវកម្មបានផ្ទៀងផ្ទាត់</option>
+                                </select>
+                        </div>
+                        <div>
+                            <%- include('../../components/form/label', { text: 'ស្ថានភាពប្រតិបត្តិការ' }) %>
+                                <select name="isActive" id="editStoreStatus"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-emerald-500 transition-all outline-none appearance-none cursor-pointer">
+                                    <option value="true">គណនីសកម្ម (Active)</option>
+                                    <option value="false">បិទអសកម្ម (Inactive)</option>
+                                </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <%- include('../../components/form/label', { text: 'ប្តូរ Logo' }) %>
+                                <div
+                                    class="group relative w-full h-20 bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all hover:border-orange-500">
+                                    <i class="fas fa-sync text-sm text-gray-300 group-hover:text-orange-500 mb-1"></i>
+                                    <span class="text-[9px] font-bold text-gray-400 uppercase">បញ្ចូល Logo ថ្មី</span>
+                                    <input type="file" name="logo" accept="image/*"
+                                        class="absolute inset-0 opacity-0 cursor-pointer">
+                                </div>
+                        </div>
+                        <div>
+                            <%- include('../../components/form/label', { text: 'ប្តូររូប Cover' }) %>
+                                <div
+                                    class="group relative w-full h-20 bg-gray-50 dark:bg-gray-800 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all hover:border-blue-500">
+                                    <i class="fas fa-sync text-sm text-gray-300 group-hover:text-blue-500 mb-1"></i>
+                                    <span class="text-[9px] font-bold text-gray-400 uppercase">បញ្ចូល Cover ថ្មី</span>
+                                    <input type="file" name="coverImage" accept="image/*"
+                                        class="absolute inset-0 opacity-0 cursor-pointer">
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="closeModal('editStoreModal')"
+                            class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                        <button type="submit"
+                            class="flex-1 py-3.5 bg-orange-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-700 transition-all shadow-sm active:scale-95">រក្សាទុកការកែប្រែ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Withdraw Funds Modal -->
+<div id="withdrawModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('withdrawModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-md w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">ដំណើរការដកប្រាក់</h3>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">ដកសាច់ប្រាក់ពីសមតុល្យរបស់ហាង</p>
+                    </div>
+                    <button onclick="closeModal('withdrawModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="withdrawForm" class="space-y-6">
+                    <input type="hidden" name="storeId" id="withdrawStoreId">
+                    <div class="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                        <p id="withdrawStoreName"
+                            class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2"></p>
+                        <div class="text-[10px] font-bold text-indigo-400 uppercase mb-1">សមតុល្យបច្ចុប្បន្ន</div>
+                        <p id="withdrawCurrentBalance"
+                            class="text-3xl font-bold text-indigo-600 dark:text-indigo-400 font-mono"></p>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ចំនួនទឹកប្រាក់
+                            ($)</label>
+                        <input type="number" step="0.01" name="amount" id="withdrawAmount" required
+                            class="w-full px-4 py-4 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-2xl font-bold text-gray-900 dark:text-white focus:border-indigo-500 transition-all outline-none font-mono text-center">
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">កំណត់សម្គាល់</label>
+                        <input type="text" name="description" placeholder="ឧទាហរណ៍៖ ការបើកប្រាក់ប្រចាំសប្តាហ៍"
+                            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-indigo-500 transition-all outline-none">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-4 bg-indigo-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-indigo-700 transition-all shadow-sm active:scale-95">
+                        បញ្ជាក់ការដកប្រាក់
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Withdrawal History Modal -->
+<div id="historyModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('historyModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-xl w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">ប្រវត្តិដកប្រាក់</h3>
+                        <p id="historyStoreName" class="text-xs text-gray-500 mt-2 font-medium"></p>
+                    </div>
+                    <button onclick="closeModal('historyModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="max-h-[50vh] overflow-y-auto no-scrollbar space-y-3" id="historyContainer">
+                    <!-- Content via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const merchants = JSON.parse(decodeURIComponent('<%= encodeURIComponent(JSON.stringify(stores)) %>'));
+
+    // Table Search Logic
+    document.getElementById('storeSearchInput').addEventListener('input', function (e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#storesTable tbody tr:not(.no-results-row)');
+        let hasVisible = false;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            if (text.includes(query)) {
+                row.style.display = '';
+                hasVisible = true;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    function handleHistory(btn) {
+        const { id, name } = btn.dataset;
+        viewWithdrawalHistory(id, name);
+    }
+
+    function editStoreRecord(id) {
+        const store = merchants.find(m => m.id == id);
+        if (store) openEditStoreModal(store);
+    }
+
+    function initWithdraw(el) {
+        const id = el.dataset.storeId;
+        const name = el.dataset.storeName;
+        const balance = el.dataset.storeBalance;
+
+        document.getElementById('withdrawStoreId').value = id;
+        document.getElementById('withdrawStoreName').innerText = name;
+        document.getElementById('withdrawCurrentBalance').innerText = `$${parseFloat(balance).toFixed(2)}`;
+        document.getElementById('withdrawAmount').value = '';
+        document.getElementById('withdrawAmount').max = balance;
+
+        openModal('withdrawModal');
+    }
+
+    document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.submitter;
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> កំពុងដំណើរការ...';
+
+        const formData = {
+            storeId: document.getElementById('withdrawStoreId').value,
+            amount: document.getElementById('withdrawAmount').value,
+            description: e.target.description.value
+        };
+
+        try {
+            const res = await axios.post('/admin/stores/withdraw', formData);
+            if (res.data.success) {
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: err.response?.data?.message || 'ប្រតិបត្តិការមិនអាចត្រូវបានអនុញ្ញាត' });
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+
+    async function viewWithdrawalHistory(storeId, storeName) {
+        const container = document.getElementById('historyContainer');
+        document.getElementById('historyStoreName').innerText = `កំណត់ត្រាហិរញ្ញវត្ថុសម្រាប់ ${storeName}`;
+        container.innerHTML = `<div class="py-12 text-center text-gray-400"><i class="fas fa-circle-notch fa-spin text-xl mb-4"></i><p class="text-[10px] font-bold uppercase tracking-widest">កំពុងទាញយក...</p></div>`;
+        openModal('historyModal');
+
+        try {
+            const res = await axios.get(`/admin/stores/${storeId}/withdrawals`);
+            if (res.data.success) {
+                if (res.data.history.length === 0) {
+                    container.innerHTML = `<div class="py-12 text-center text-gray-400"><i class="fas fa-folder-open text-3xl mb-4"></i><p class="text-xs font-semibold">មិនមានប្រវត្តិដកប្រាក់ឡើយ</p></div>`;
+                    return;
+                }
+                container.innerHTML = res.data.history.map(tx => `
+                    <div class="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[9px] font-bold text-indigo-500 uppercase tracking-wider mb-1">${tx.referenceId}</p>
+                                <p class="text-xs font-bold text-gray-900 dark:text-white">${tx.description || 'ការដកប្រាក់ទូទៅ'}</p>
+                                <p class="text-[9px] text-gray-400 font-medium mt-1">${new Date(tx.createdAt).toLocaleString()}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-bold text-rose-500 font-mono">-$${Math.abs(tx.amount).toFixed(2)}</p>
+                                <span class="text-[8px] font-bold bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded-full uppercase">${tx.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch (err) {
+            container.innerHTML = `<p class="py-12 text-center text-rose-500 text-xs font-bold">បរាជ័យក្នុងការទាញយកទិន្នន័យ</p>`;
+        }
+    }
+
+    function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function openEditStoreModal(store) {
+        document.getElementById('editStoreId').value = store.id;
+        document.getElementById('editStoreName').value = store.name;
+        document.getElementById('editStoreType').value = store.businessType || 'General';
+
+        const userIdField = document.getElementById('editStoreUserId');
+        const userSearchField = document.getElementById('editUserSearch');
+        userIdField.value = store.userId || '';
+        userSearchField.value = store.user ? `${store.user.name} (${store.user.email})` : '';
+
+        document.getElementById('editStoreAddress').value = store.address || '';
+        document.getElementById('editStoreBotToken').value = store.telegramBotToken || '';
+        document.getElementById('editStoreGroupId').value = store.telegramGroupId || '';
+        document.getElementById('editStoreVerified').value = store.isVerified.toString();
+        document.getElementById('editStoreStatus').value = store.isActive.toString();
+        openModal('editStoreModal');
+    }
+
+    function initUserSearch(inputId, dropdownId, hiddenId) {
+        const input = document.getElementById(inputId);
+        const dropdown = document.getElementById(dropdownId);
+        const hidden = document.getElementById(hiddenId);
+        const options = dropdown.querySelectorAll('.user-option');
+        const noResults = dropdown.querySelector('.no-results');
+
+        input.addEventListener('focus', () => {
+            dropdown.classList.remove('hidden');
+        });
+
+        input.addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            let hasAny = false;
+            options.forEach(opt => {
+                const searchStr = opt.dataset.name + ' ' + opt.dataset.email;
+                if (searchStr.toLowerCase().includes(q)) {
+                    opt.classList.remove('hidden');
+                    hasAny = true;
+                } else {
+                    opt.classList.add('hidden');
+                }
+            });
+            noResults.classList.toggle('hidden', hasAny);
+            hidden.value = '';
+        });
+
+        options.forEach(opt => {
+            opt.addEventListener('click', () => {
+                input.value = `${opt.querySelector('p').innerText} (${opt.querySelectorAll('p')[1].innerText})`;
+                hidden.value = opt.dataset.id;
+                dropdown.classList.add('hidden');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initUserSearch('createUserSearch', 'createUserDropdown', 'createUserId');
+        initUserSearch('editUserSearch', 'editUserDropdown', 'editStoreUserId');
+    });
+
+    document.getElementById('createStoreForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.submitter;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> កំពុងដំណើរការ...';
+        const formData = new FormData(e.target);
+        try {
+            const res = await axios.post('/admin/stores/create', formData);
+            if (res.data.success) location.reload();
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: err.response?.data?.message || 'កំហុសប្រតិបត្តិការ' });
+            btn.disabled = false;
+            btn.innerHTML = 'បញ្ជាក់ប្រតិបត្តិការ';
+        }
+    });
+
+    document.getElementById('editStoreForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editStoreId').value;
+        const btn = e.submitter;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> កំពុងរក្សាទុក...';
+        const formData = new FormData(e.target);
+        try {
+            const res = await axios.post(`/admin/stores/edit/${id}`, formData);
+            if (res.data.success) location.reload();
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'បរាជ័យ', text: err.response?.data?.message || 'កំហុសប្រតិបត្តិការ' });
+            btn.disabled = false;
+            btn.innerHTML = 'រក្សាទុកការកែប្រែ';
+        }
+    });
+
+    async function deleteStore(id) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const result = await Swal.fire({
+            title: 'លុបអាជីវកម្ម?',
+            text: "សកម្មភាពនេះនឹងលុបហាងនេះជារៀងរហូត។ បន្តឬទេ?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#f43f5e',
+            confirmButtonText: "បាទ, លុប",
+            cancelButtonText: "បោះបង់",
+            background: isDark ? '#1f2937' : '#ffffff',
+            color: isDark ? '#ffffff' : '#111827'
+        });
+        if (result.isConfirmed) {
+            try {
+                const res = await axios.post(`/admin/stores/delete/${id}`);
+                if (res.data.success) location.reload();
+            } catch (err) { Swal.fire('Error', 'Termination failed', 'error'); }
+        }
+    }
+</script>

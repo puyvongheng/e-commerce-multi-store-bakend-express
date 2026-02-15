@@ -1,0 +1,539 @@
+<div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+            <%- include('../../components/SectionHeader/SectionHeader', { title: 'ការគ្រប់គ្រងស្តុក' ,
+                description: 'ប្រព័ន្ធគ្រប់គ្រងបញ្ជីសារពើភ័ណ្ឌ និងចលនាស្តុក' }) %>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- Report Download Dropdown -->
+            <div class="relative group/report">
+                <button
+                    class="bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-sm flex items-center gap-2">
+                    <i class="fas fa-file-export text-[10px]"></i> ទាញយករបាយការណ៍
+                    <i
+                        class="fas fa-chevron-down text-[8px] ml-1 transition-transform group-hover/report:rotate-180"></i>
+                </button>
+                <div
+                    class="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 py-2 z-50 opacity-0 invisible group-hover/report:opacity-100 group-hover/report:visible transition-all transform origin-top scale-95 group-hover/report:scale-100">
+                    <button onclick="downloadReport('all')"
+                        class="w-full text-left px-5 py-2.5 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-orange-500 flex items-center gap-3 transition-colors">
+                        <i class="fas fa-list-ul w-4 text-center text-[10px]"></i> ផលិតផលទាំងអស់
+                    </button>
+                    <button onclick="downloadReport('best_selling')"
+                        class="w-full text-left px-5 py-2.5 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-orange-500 flex items-center gap-3 transition-colors">
+                        <i class="fas fa-fire-alt w-4 text-center text-[10px]"></i> ផលិតផលលក់ដាច់បំផុត
+                    </button>
+                    <button onclick="downloadReport('out_of_stock')"
+                        class="w-full text-left px-5 py-2.5 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-rose-500 flex items-center gap-3 transition-colors">
+                        <i class="fas fa-exclamation-triangle w-4 text-center text-rose-500 text-[10px]"></i>
+                        ផលិតផលដាច់ស្តុក
+                    </button>
+                    <button onclick="downloadReport('low_stock')"
+                        class="w-full text-left px-5 py-2.5 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-orange-500 flex items-center gap-3 transition-colors">
+                        <i class="fas fa-battery-quarter w-4 text-center text-orange-500 text-[10px]"></i>
+                        ផលិតផលស្តុកទាប
+                    </button>
+                </div>
+            </div>
+
+            <a href="/admin/inventory/history"
+                class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-900 dark:text-white px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:border-orange-500 hover:text-orange-600 transition-all shadow-sm flex items-center gap-2 group">
+                <i class="fas fa-history group-hover:rotate-[-45deg] transition-transform text-[10px]"></i>
+                ប្រវត្តិស្តុក
+            </a>
+        </div>
+    </div>
+
+    <!-- Inventory Stats Matrix -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div
+            class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden group">
+            <div
+                class="absolute top-0 right-0 w-20 h-20 bg-orange-500/5 rounded-bl-[60px] -mr-6 -mt-6 group-hover:scale-110 transition-transform">
+            </div>
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">ការត្រួតពិនិត្យសុពលភាព</p>
+            <div class="flex items-end gap-3">
+                <h4 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+                    <%= products.length %>
+                </h4>
+                <p class="text-[10px] font-semibold text-emerald-500 uppercase tracking-wider mb-2">មុខទំនិញសកម្ម (SKUs)
+                </p>
+            </div>
+        </div>
+        <div
+            class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden group text-orange-600">
+            <div
+                class="absolute top-0 right-0 w-20 h-20 bg-orange-500/10 rounded-bl-[60px] -mr-6 -mt-6 group-hover:scale-110 transition-transform">
+            </div>
+            <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3">
+                ការជូនដំណឹងបន្ទាន់</p>
+            <div class="flex items-end gap-3">
+                <h4 class="text-3xl font-bold tracking-tight">
+                    <%= products.filter(p=> p.qty < 10).length %>
+                </h4>
+                <p class="text-[10px] font-semibold uppercase tracking-wider mb-2">មុខទំនិញស្តុកទាប</p>
+            </div>
+        </div>
+        <div
+            class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden group text-gray-900 dark:text-white">
+            <div
+                class="absolute top-0 right-0 w-20 h-20 bg-gray-500/5 rounded-bl-[60px] -mr-6 -mt-6 group-hover:scale-110 transition-transform">
+            </div>
+            <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3">បរិមាណសរុប
+            </p>
+            <div class="flex items-end gap-3">
+                <h4 class="text-3xl font-bold tracking-tight">
+                    <%= products.reduce((acc, p)=> acc + p.qty, 0) %>
+                </h4>
+                <p class="text-[10px] font-semibold uppercase tracking-wider mb-2">ចំនួនផលិតផលសរុប</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logistics Portal View -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-300 dark:border-gray-700 overflow-hidden">
+        <div
+            class="px-8 py-5 border-b border-gray-50 dark:border-gray-700 flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-gray-50/30 dark:bg-gray-900/10">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+                <i class="fas fa-warehouse text-orange-500 text-xs"></i> រចនាសម្ព័ន្ធស្តុក
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Search -->
+                <div>
+
+                    <%- include('../../components/form/input', { type: 'text' , name: 'inventorySearch' ,
+                        id: 'inventorySearch' , placeholder: 'ស្វែងរកអត្តសញ្ញាណ...' ,value: query.search || '' }) %>
+
+
+                </div>
+
+                <!-- Filter -->
+                <div>
+
+                    <%- include('../../components/form/Select', { id: 'inventoryFilter' , name: 'inventoryFilter' ,
+                        value: 'all' , options: [ { value: 'all' , label: 'ស្ថានភាពទាំងអស់' }, { value: 'depleted' ,
+                        label: 'ដាច់ស្តុក' }, { value: 'low' , label: 'ស្តុកទាប' }, { value: 'healthy' , label: 'ធម្មតា'
+                        }, { value: 'best_selling' , label: 'លក់ដាច់បំផុត' } ] }) %>
+                </div>
+
+                <!-- Sort -->
+                <div>
+
+                    <%- include('../../components/form/Select', { id: 'inventorySort' , name: 'inventorySort' ,
+                        value: 'id_desc' , options: [ { value: 'id_desc' , label: 'ចុងក្រោយបំផុត' }, { value: 'qty_asc'
+                        , label: 'ស្តុក (តិច -> ច្រើន)' }, { value: 'qty_desc' , label: 'ស្តុក (ច្រើន -> តិច)' }, {
+                        value: 'sales_desc' , label: 'លក់បានច្រើនបំផុត' }, { value: 'name_asc' , label: 'ឈ្មោះ (A-Z)' }
+                        ] }) %>
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left" id="inventoryTable">
+                <thead>
+                    <tr
+                        class="text-[11px] text-gray-400 dark:text-gray-500  border-b border-gray-300 dark:border-gray-700">
+                        <th class="px-8 py-6">ព័ត៌មានទំនិញ</th>
+                        <th class="px-6 py-6">បរិមាណស្តុក</th>
+                        <th class="px-6 py-6">ស្ថានភាព</th>
+                        <th class="px-8 py-6 text-right">សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                    <% products.forEach(p=> {
+                        const hasVariants = p.productVariants && p.productVariants.length > 0;
+                        const statusClass = p.qty <= 0 ? 'depleted' : (p.qty < 10 ? 'low' : 'healthy' ); const
+                            safeName=p.name ? p.name.replace(/'/g, "\\'" ) : '' ; %>
+                            <!-- Parent Resource -->
+                            <tr class="inventory-row group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all"
+                                data-name="<%= p.name.toLowerCase() %>" data-id="<%= p.id %>" data-qty="<%= p.qty %>"
+                                data-sales="<%= p.salesCount || 0 %>" data-status="<%= statusClass %>">
+                                <td class="px-8 py-5">
+                                    <div class="flex items-center gap-4">
+                                        <a href="/admin/products/<%= p.id %>" class="relative flex-shrink-0 block">
+                                            <div
+                                                class="w-12 h-12 rounded-xl bg-gray-50 dark:bg-gray-900 p-1 border border-gray-100 dark:border-gray-800 transition-transform group-hover:scale-105">
+                                                <img src="/uploads/<%= p.image || 'placeholder.png' %>"
+                                                    class="w-full h-full object-cover rounded-lg"
+                                                    onerror="this.src='https://ui-avatars.com/api/?name=<%= encodeURIComponent(p.name) %>&background=f97316&color=fff'">
+                                            </div>
+                                        </a>
+                                        <div>
+                                            <a href="/admin/products/<%= p.id %>"
+                                                class="text-sm font-semibold text-gray-900 dark:text-white leading-tight mb-1 hover:text-orange-600 transition-colors block">
+                                                <%= p.name %>
+                                            </a>
+                                            <p
+                                                class="text-[10px] text-gray-400 font-medium tracking-wide flex items-center gap-2">
+                                                ID: #<%= p.id %>
+                                                    <% if(hasVariants) { %>
+                                                        <span
+                                                            class="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 rounded text-[8px] font-bold border border-gray-200 dark:border-gray-700 uppercase">Variants</span>
+                                                        <% } %>
+                                                            <span
+                                                                class="text-emerald-500 ml-1.5 flex items-center gap-1">
+                                                                <i class="fas fa-shopping-cart text-[8px]"></i>
+                                                                <%= p.salesCount || 0 %> លក់បាន
+                                                            </span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
+                                            <%= p.qty %>
+                                        </span>
+                                        <span
+                                            class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">ឯកតា</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <% if(p.qty <=0) { %>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-rose-100 dark:border-rose-900/50">
+                                            <span class="w-1 h-1 bg-rose-500 rounded-full animate-pulse"></span>
+                                            ដាច់ស្តុក
+                                        </span>
+                                        <% } else if(p.qty < 10) { %>
+                                            <span
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 dark:bg-orange-950/20 text-orange-600 dark:text-orange-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-orange-100 dark:border-orange-900/50">
+                                                <i class="fas fa-exclamation-triangle text-[9px]"></i>
+                                                ស្តុកទាប
+                                            </span>
+                                            <% } else { %>
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-emerald-100 dark:border-emerald-800/50">
+                                                    <i class="fas fa-check-circle text-[9px]"></i>
+                                                    ធម្មតា
+                                                </span>
+                                                <% } %>
+                                </td>
+                                <td class="px-8 py-5 text-right">
+                                    <% if(!hasVariants) { %>
+                                        <button
+                                            onclick="openAdjustModal('<%= p.id %>', null, '<%= safeName %>', '<%= p.qty %>')"
+                                            class="inline-flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-5 py-2.5 rounded-xl font-bold text-[10px] uppercase tracking-wider hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm active:scale-95 group/btn">
+                                            <i
+                                                class="fas fa-sync text-[8px] group-hover/btn:rotate-180 transition-transform duration-500"></i>
+                                            កែតម្រូវស្តុក
+                                        </button>
+                                        <% } else { %>
+                                            <div class="flex flex-col items-end gap-1.5">
+                                                <span
+                                                    class="text-[9px] font-semibold text-gray-400 uppercase tracking-widest group-hover:text-orange-500 transition-colors">Manage
+                                                    via Variants</span>
+                                                <div class="flex items-center gap-1 opacity-20">
+                                                    <div class="w-1 h-1 rounded-full bg-orange-500"></div>
+                                                    <div class="w-1 h-1 rounded-full bg-orange-500"></div>
+                                                    <div class="w-1 h-1 rounded-full bg-orange-500"></div>
+                                                </div>
+                                            </div>
+                                            <% } %>
+                                </td>
+                            </tr>
+
+                            <!-- Variant Infrastructure -->
+                            <% if (hasVariants) { %>
+                                <% p.productVariants.forEach(v=> {
+                                    const vName = v.attributeOptions.map(opt => opt.value).join(' / ');
+                                    const safeVName = vName ? vName.replace(/'/g, "\\'") : '';
+                                    %>
+                                    <tr class="variant-row inventory-row hover:bg-gray-50/50 dark:hover:bg-gray-900/20 transition-all border-l-2 border-orange-500/20"
+                                        data-name="<%= (p.name + ' ' + vName).toLowerCase() %>" data-id="<%= p.id %>"
+                                        data-qty="<%= v.qty %>" data-sales="0"
+                                        data-status="<%= v.qty <= 0 ? 'depleted' : (v.qty < 5 ? 'low' : 'healthy') %>">
+                                        <td class="px-8 py-4 pl-20">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 rounded-full bg-orange-500/40"></div>
+                                                <p
+                                                    class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <%= vName %>
+                                                </p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <p class="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                <%= v.qty %> ឯកតា
+                                            </p>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <% if(v.qty <=0) { %>
+                                                <p
+                                                    class="text-[9px] font-bold text-rose-500 uppercase tracking-widest flex items-center gap-1.5">
+                                                    <i class="fas fa-times-circle text-[8px]"></i> ដាច់ស្តុក
+                                                </p>
+                                                <% } else if(v.qty < 5) { %>
+                                                    <p
+                                                        class="text-[9px] font-bold text-orange-500 uppercase tracking-widest flex items-center gap-1.5">
+                                                        <i class="fas fa-exclamation-circle text-[8px]"></i>
+                                                        ស្តុកទាបបំផុត
+                                                    </p>
+                                                    <% } %>
+                                        </td>
+                                        <td class="px-8 py-4 text-right">
+                                            <button
+                                                onclick="openAdjustModal('<%= p.id %>', '<%= v.id %>', '<%= safeName %> - <%= safeVName %>', <%= v.qty %>)"
+                                                class="text-orange-600 hover:text-orange-700 font-bold text-[10px] uppercase tracking-wider transition-colors">
+                                                កែតម្រូវបុគ្គល
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                                            <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Adjust Modal -->
+<div id="adjustModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-4 text-center">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('adjustModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all max-w-md w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">កែតម្រូវបញ្ជីស្តុក</h3>
+                        <p id="modalProductName" class="text-xs text-gray-500 mt-2 font-medium flex items-center gap-2">
+                            <span class="w-2 h-2 bg-orange-500 rounded-full shadow-sm"></span>
+                            ដំណើរការសមកាលកម្មទិន្នន័យ
+                        </p>
+                    </div>
+                    <button onclick="closeModal('adjustModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="adjustForm" class="space-y-6">
+                    <input type="hidden" id="adjustProdId">
+                    <input type="hidden" id="adjustVariantId">
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+
+
+                            <%- include('../../components/form/Label', { text: 'ប្រភេទប្រតិបត្តិការ ' }) %>
+
+
+                                <%- include('../../components/form/Select', { id: 'adjustType' , name: 'adjustType' ,
+                                    value: 'add' , options: [ { value: 'add' , label: 'បញ្ចូលបន្ថែម (+)' }, {
+                                    value: 'remove' , label: 'ដកចេញវិញ (-)' }, { value: 'set' ,
+                                    label: 'កំណត់ចំនួនថេរ (=)' } ] }) %>
+
+
+
+
+
+
+                        </div>
+                        <div>
+
+
+                            <%- include('../../components/form/Label', { text: 'បរិមាណឯកតា ' }) %>
+
+
+
+                                <%- include('../../components/form/input', { type: 'number' , name: 'adjustQty' ,
+                                    id: 'adjustQty' , value: 1, min: 1, step: 1, required: true, placeholder: '' }) %>
+
+                        </div>
+                    </div>
+
+                    <div>
+
+
+                        <%- include('../../components/form/Label', { text: 'មូលហេតុនៃការកែតម្រូវ ' }) %>
+
+
+                            <%- include('../../components/form/Textarea', { name: 'description' , id: 'adjustReason' ,
+                                rows: '3' , placeholder: 'ឧទាហរណ៍៖ នាំចូលថ្មី, ខូចខាត, បាត់បង់' }) %>
+
+
+
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="closeModal('adjustModal')"
+                            class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                        <button type="submit"
+                            class="flex-1 py-3.5 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm active:scale-95">បញ្ជាក់ការកែតម្រូវ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const showToast = (icon, title) => {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon, title, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+                timerProgressBar: true,
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#ffffff' : '#111827',
+                customClass: { popup: 'rounded-xl shadow-xl border' + (isDark ? ' border-gray-700' : ' border-gray-100') }
+            });
+        }
+    };
+
+    function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) {
+            el.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            el.querySelector('.relative').classList.add('animate-in', 'zoom-in-95', 'duration-300');
+        }
+    }
+
+    function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) {
+            el.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function openAdjustModal(prodId, variantId, name, current) {
+        document.getElementById('adjustProdId').value = prodId;
+        document.getElementById('adjustVariantId').value = variantId || '';
+        document.getElementById('modalProductName').innerHTML = `<span class="text-orange-600 font-bold">${name}</span> (បច្ចុប្បន្ន: ${current})`;
+        document.getElementById('adjustQty').value = 1;
+        document.getElementById('adjustReason').value = '';
+        openModal('adjustModal');
+    }
+
+    const updateQuery = () => {
+        const url = new URL(window.location.href);
+        const search = document.getElementById('inventorySearch').value;
+        const filter = document.getElementById('inventoryFilter').value;
+        const sort = document.getElementById('inventorySort').value;
+
+        if (search) url.searchParams.set('search', search); else url.searchParams.delete('search');
+        if (filter !== 'all') url.searchParams.set('filter', filter); else url.searchParams.delete('filter');
+        if (sort !== 'id_desc') url.searchParams.set('sort', sort); else url.searchParams.delete('sort');
+
+        window.location.href = url.toString();
+    };
+
+    let searchTimer;
+    const searchInput = document.getElementById('inventorySearch');
+    const filterSelect = document.getElementById('inventoryFilter');
+    const sortSelect = document.getElementById('inventorySort');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(updateQuery, 800);
+        });
+    }
+    if (filterSelect) filterSelect.addEventListener('change', updateQuery);
+    if (sortSelect) sortSelect.addEventListener('change', updateQuery);
+
+    const downloadReport = (type) => {
+        const rows = Array.from(document.querySelectorAll('.inventory-row:not(.variant-row)'));
+        let data = [];
+        data.push(['លេខសម្គាល់ (ID)', 'ឈ្មោះផលិតផល', 'បរិមាណស្តុក', 'ចំនួនលក់បាន', 'ស្ថានភាព']);
+
+        rows.forEach(row => {
+            const status = row.dataset.status;
+            const sales = parseInt(row.dataset.sales);
+            const qty = parseInt(row.dataset.qty);
+
+            let include = true;
+            if (type === 'out_of_stock' && qty > 0) include = false;
+            if (type === 'low_stock' && (qty >= 10 || qty === 0)) include = false;
+            if (type === 'best_selling' && sales < 10) include = false;
+
+            if (include) {
+                const name = row.querySelector('.text-sm').innerText.trim();
+                const statusText = row.querySelector('.inline-flex').innerText.trim();
+                data.push([row.dataset.id, name, qty, sales, statusText]);
+            }
+        });
+
+        if (data.length <= 1) {
+            showToast('error', 'មិនមានទិន្នន័យសម្រាប់ទាញយកទេ');
+            return;
+        }
+
+        const csvContent = "\uFEFF" + data.map(e => e.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `របាយការណ៍ស្តុក_${type}_${new Date().toLocaleDateString()}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('success', 'របាយការណ៍ត្រូវបានទាញយក');
+    };
+
+    const adjustForm = document.getElementById('adjustForm');
+
+    if (adjustForm) {
+        adjustForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-sync fa-spin"></i> កំពុងបញ្ជូន...';
+
+            const data = {
+                productId: document.getElementById('adjustProdId').value,
+                productVariantId: document.getElementById('adjustVariantId').value || null,
+                quantity: document.getElementById('adjustQty').value,
+                type: document.getElementById('adjustType').value,
+                reason: document.getElementById('adjustReason').value
+            };
+
+            console.log('📤 Sending adjust request:', data);
+
+            try {
+                const res = await axios.post('/admin/inventory/adjust', data);
+
+                console.log('✅ Response:', res.data);
+
+                if (res.data.success) {
+                    showToast('success', 'ស្តុកត្រូវបានកែតម្រូវដោយជោគជ័យ៖ ' + res.data.newStock);
+                    setTimeout(() => location.reload(), 1500);
+                }
+            } catch (err) {
+                console.error('🔥 adjustStock error:', err);
+                console.error('📥 Response:', err.response?.data);
+
+                Swal.fire({
+                    title: 'ការកែតម្រូវបរាជ័យ',
+                    text: err.response?.data?.message || 'សូមព្យាយាមម្តងទៀត',
+                    icon: 'error',
+                    confirmButtonColor: '#f97316',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl px-8 py-2'
+                    }
+                });
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+    } else {
+        console.warn('⚠️ adjustForm not found on this page');
+    }
+
+</script>

@@ -1,0 +1,58 @@
+<style>
+    #sidebar.is-collapsed {
+        width: 5rem !important;
+    }
+
+    #sidebar.is-collapsed .sidebar-header-area {
+        padding-left: 0;
+        padding-right: 0;
+        justify-content: center;
+    }
+
+    .sidebar-tooltip {
+        position: fixed;
+        left: 5.5rem;
+        background: rgba(17, 24, 39, 0.95);
+        backdrop-filter: blur(8px);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(-10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+        z-index: 100;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    }
+
+    #sidebar.is-collapsed .nav-link:hover .sidebar-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    .active-nav-link::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 25%;
+        bottom: 25%;
+        width: 3px;
+        background: #f97316;
+        border-radius: 0 4px 4px 0;
+        transition: all 0.3s;
+    }
+
+    .custom-scrollbar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+</style>

@@ -1,0 +1,7 @@
+<button type="button" onclick="<%- onclick %>" data-id="<%= id %>" data-name="<%= name %>"
+    data-description="<%= typeof description !== 'undefined' ? description : '' %>"
+    data-parent="<%= typeof parentId !== 'undefined' ? parentId : '' %>" class="w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-900 text-gray-400
+         hover:bg-orange-600 hover:text-white transition-all
+         flex items-center justify-center shadow-sm">
+    <i class="fas fa-pen text-[10px]"></i>
+</button>

@@ -1,0 +1,17 @@
+<script>
+    function toggleSidebarDesktop() {
+        const sidebar = document.getElementById('sidebar');
+        const isCollapsed = sidebar.classList.toggle('is-collapsed');
+        localStorage.setItem('sidebarState', isCollapsed ? 'collapsed' : 'expanded');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedState = localStorage.getItem('sidebarState');
+        const sidebar = document.getElementById('sidebar');
+        if (savedState === 'collapsed') {
+            sidebar.classList.add('no-transition');
+            sidebar.classList.add('is-collapsed');
+            sidebar.offsetHeight;
+            setTimeout(() => { sidebar.classList.remove('no-transition'); }, 500);
+        }
+    });
+</script>

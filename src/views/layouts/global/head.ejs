@@ -1,0 +1,118 @@
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Theme Fix: Applying dark mode class immediately to avoid flash -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+    <title>
+        <%= typeof title !=='undefined' ? title : 'Admin Dashboard' %>
+            |
+            <%= typeof appName !=='undefined' ? appName : 'LazMarket' %>
+    </title>
+
+
+
+    <meta name="csrf-token" content="<%= csrfToken %>" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Public+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // This makes your toggle button work
+            theme: {
+                container: {
+                    center: true,
+                    padding: '1rem',
+                    screens: {
+                        sm: '640px',
+                        md: '768px',
+                        lg: '1024px',
+                        xl: '1280px',
+                        '2xl': '1536px',
+                    },
+                },
+                extend: {
+                    fontFamily: {
+                        kantumruy: ['Kantumruy Pro', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        accent: '#22c55e',
+                        danger: '#ef4444',
+                    },
+                    spacing: {
+                        18: '4.5rem',
+                        22: '5.5rem',
+                        128: '32rem',
+                    },
+                    borderRadius: {
+                        xl: '1rem',
+                        '2xl': '1.5rem',
+                    },
+                    boxShadow: {
+                        soft: '0 10px 25px rgba(0,0,0,0.08)',
+                        glow: '0 0 20px rgba(99,102,241,0.5)',
+                    },
+                    animation: {
+                        fade: 'fade 0.4s ease-out',
+                        slideUp: 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        pageEntry: 'pageEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                    keyframes: {
+                        fade: {
+                            '0%': { opacity: 0 },
+                            '100%': { opacity: 1 },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: 0 },
+                            '100%': { transform: 'translateY(0)', opacity: 1 },
+                        },
+                        pageEntry: {
+                            '0%': { transform: 'translateY(30px) scale(0.98)', opacity: 0 },
+                            '100%': { transform: 'translateY(0) scale(1)', opacity: 1 },
+                        },
+                    },
+                },
+            },
+            plugins: [
+                function ({ addVariant }) {
+                    addVariant('hocus', ['&:hover', '&:focus'])
+                },
+            ],
+        }
+    </script>
+</head>

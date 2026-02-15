@@ -1,0 +1,43 @@
+<% const _id=typeof id !=='undefined' ? id : '' ; const _title=typeof title !=='undefined' ? title : '' ; const
+    _description=typeof description !=='undefined' ? description : '' ; %>
+
+    <div id="<%= _id %>" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4 py-6">
+            <!-- Overlay -->
+            <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+                onclick="closeModal('<%= _id %>')"></div>
+
+            <!-- Modal box -->
+            <div class="relative bg-white dark:bg-gray-800 rounded-3xl
+             shadow-2xl w-full max-w-md
+             border border-gray-100 dark:border-gray-700
+             transform transition-all overflow-hidden">
+
+                <!-- Header -->
+                <div class="px-8 pt-6 pb-2 flex justify-between items-start">
+                    <div>
+                        <% if (_title) { %>
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
+                                <%= _title %>
+                            </h3>
+                            <% } %>
+                                <% if (_description) { %>
+                                    <p class="text-[11px] font-medium text-gray-400 dark:text-gray-500 mt-0.5">
+                                        <%= _description %>
+                                    </p>
+                                    <% } %>
+                    </div>
+
+                    <button onclick="closeModal('<%= _id %>')"
+                        class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Body -->
+                <div class="px-8 pb-8 pt-4">
+                    <%- body %>
+                </div>
+            </div>
+        </div>
+    </div>

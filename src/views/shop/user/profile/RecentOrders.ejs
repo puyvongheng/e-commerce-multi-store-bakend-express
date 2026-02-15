@@ -1,0 +1,164 @@
+<!-- Modern Orders Section (Matching profile_orders_section.dart) -->
+<div
+    class="bg-white dark:bg-[#1E1E1E] rounded-[32px] shadow-sm border border-gray-100 dark:border-white/5 overflow-hidden">
+    <!-- Header -->
+    <div class="px-8 py-6 border-b border-gray-50 dark:border-white/5 flex items-center justify-between">
+        <div>
+            <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider italic">My Orders</h3>
+        </div>
+        <a href="/orders"
+            class="text-[10px] font-bold text-orange-500 hover:text-orange-600 transition-colors uppercase tracking-widest flex items-center gap-1.5">
+            View All History
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+        </a>
+    </div>
+
+    <!-- Order Status Quick Links (Lazada style) -->
+    <div class="grid grid-cols-4 gap-2 px-6 py-8 border-b border-gray-50 dark:border-white/5">
+        <a href="/orders?status=pending"
+            class="flex flex-col items-center gap-2.5 group transition-all active:scale-95">
+            <div
+                class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <line x1="2" x2="22" y1="10" y2="10" />
+                </svg>
+            </div>
+            <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tighter">To
+                Pay</span>
+        </a>
+        <a href="/orders?status=processing"
+            class="flex flex-col items-center gap-2.5 group transition-all active:scale-95">
+            <div
+                class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v22" />
+                    <path d="m5 15 7 7 7-7" />
+                    <path d="m19 9-7-7-7 7" />
+                </svg>
+            </div>
+            <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tighter">To
+                Ship</span>
+        </a>
+        <a href="/orders?status=shipped"
+            class="flex flex-col items-center gap-2.5 group transition-all active:scale-95">
+            <div
+                class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 17h4V5H2v12h3m1 0h4" />
+                    <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+                    <circle cx="7" cy="17" r="2" />
+                    <circle cx="17" cy="17" r="2" />
+                </svg>
+            </div>
+            <span
+                class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tighter">Receive</span>
+        </a>
+        <a href="/orders?status=completed"
+            class="flex flex-col items-center gap-2.5 group transition-all active:scale-95">
+            <div
+                class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    <path d="M9 10h.01" />
+                    <path d="M15 10h.01" />
+                    <path d="M12 10h.01" />
+                </svg>
+            </div>
+            <span
+                class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tighter">Review</span>
+        </a>
+    </div>
+
+    <!-- Recent Order List -->
+    <div class="p-6">
+        <% if(orders && orders.length> 0) { %>
+            <div class="space-y-4">
+                <% orders.slice(0, 3).forEach(order=> { %>
+                    <a href="/orders/<%= order.id %>"
+                        class="flex items-center gap-4 p-4 rounded-2xl bg-gray-50/50 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 hover:shadow-md transition-all border border-transparent hover:border-gray-100 dark:hover:border-white/10 group">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-white dark:bg-[#121212] shadow-sm flex items-center justify-center p-2 border border-gray-100 dark:border-white/5 overflow-hidden">
+                            <% if (order.Store && order.Store.logo) { %>
+                                <img src="/uploads/stores/<%= order.Store.logo %>" class="w-full h-full object-contain"
+                                    onerror="this.src='/assets/img/placeholder.png'">
+                                <% } else { %>
+                                    <div
+                                        class="w-full h-full bg-orange-50 dark:bg-orange-500/10 flex items-center justify-center text-orange-600 rounded-lg">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                                            <path d="M3 6h18" />
+                                            <path d="M16 10a4 4 0 0 1-8 0" />
+                                        </svg>
+                                    </div>
+                                    <% } %>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span
+                                    class="text-[10px] font-black text-gray-900 dark:text-white uppercase italic tracking-tighter">
+                                    <%= order.Store ? order.Store.name : 'Store' %>
+                                </span>
+                                <span class="text-[9px] text-gray-400 dark:text-gray-600 font-bold">#<%=
+                                        order.orderNumber %></span>
+                            </div>
+                            <div class="text-[10px] font-bold text-gray-400 dark:text-gray-500">
+                                <%= new Date(order.createdAt).toLocaleDateString('en-US', { day: '2-digit' ,
+                                    month: 'short' , year: 'numeric' }) %>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <span class="text-sm font-black text-gray-900 dark:text-white">$<%=
+                                        parseFloat(order.totalPrice).toFixed(2) %></span>
+                                <% let statusColor='text-gray-400' ; if(order.status==='completed' )
+                                    statusColor='text-emerald-500' ; if(order.status==='shipped' )
+                                    statusColor='text-blue-500' ; if(order.status==='pending' )
+                                    statusColor='text-amber-500' ; %>
+                                    <p class="text-[9px] font-black uppercase tracking-widest <%= statusColor %>">
+                                        <%= order.status %>
+                                    </p>
+                            </div>
+                            <div
+                                class="w-8 h-8 rounded-full bg-white dark:bg-white/5 flex items-center justify-center text-gray-300 dark:text-gray-600 group-hover:text-orange-500 transition-colors shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m9 18 6-6-6-6" />
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+                    <% }) %>
+            </div>
+            <% } else { %>
+                <div class="text-center py-12">
+                    <div
+                        class="w-16 h-16 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-dashed border-gray-200 dark:border-white/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-200 dark:text-white/10"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                            <path d="M3 6h18" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                    </div>
+                    <h4 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-widest">No active
+                        orders</h4>
+                    <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 italic tracking-tight">Your purchases
+                        will appear here</p>
+                </div>
+                <% } %>
+    </div>
+</div>

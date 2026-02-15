@@ -1,0 +1,339 @@
+<div class="space-y-6 p-6">
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+
+
+
+        <%- include('../../components/SectionHeader/SectionHeader', { title: '      ការគ្រប់គ្រងលក្ខណៈទំនិញ' ,
+            description: ' កំណត់ និងគ្រប់គ្រងលក្ខណៈទំនិញ និងជម្រើសដែលបានកំណត់ជាមុន (ឧ. ពណ៌ » ក្រហម, ខៀវ)' }) %>
+            <button onclick="openModal('attributeModal')"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 shadow-lg shadow-indigo-500/20 active:scale-95">
+                <i class="fas fa-plus"></i> Add New Attribute
+            </button>
+    </div>
+
+
+    <!-- Attributes Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <% attributes.forEach(attr=> { %>
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden flex flex-col h-full group hover:shadow-md transition-shadow">
+                <!-- Card Header -->
+                <div
+                    class="p-5 border-b border-gray-50 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-900/10 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center">
+                            <i class="fas fa-tag text-xs text-indigo-600 dark:text-indigo-400"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-900 dark:text-white text-sm">
+                            <%= attr.name %>
+                        </h4>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="editAttribute('<%= attr.id %>', '<%= attr.name %>')"
+                            class="p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+                            <i class="fas fa-edit text-xs"></i>
+                        </button>
+                        <button onclick="deleteAttribute('<%= attr.id %>')"
+                            class="p-2 text-gray-400 hover:text-red-600 transition-colors">
+                            <i class="fas fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Body: Options -->
+                <div class="p-5 flex-grow space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Predefined
+                            Values</span>
+                        <button onclick="openOptionModal('<%= attr.id %>', '<%= attr.name %>')"
+                            class="text-[10px] font-bold text-indigo-600 hover:underline uppercase">
+                            <i class="fas fa-plus mr-1"></i> Add
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <% if(attr.attributeOptions && attr.attributeOptions.length> 0) { %>
+                            <% attr.attributeOptions.forEach(opt=> { %>
+                                <div
+                                    class="inline-flex items-center bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium group/opt transition-all hover:bg-gray-200 dark:hover:bg-gray-600">
+                                    <%= opt.value %>
+                                        <div
+                                            class="flex items-center gap-1 ml-2 opacity-0 group-hover/opt:opacity-100 transition-opacity">
+                                            <button
+                                                onclick="editOption('<%= opt.id %>', '<%= opt.value %>', '<%= attr.id %>', '<%= attr.name %>')"
+                                                class="hover:text-indigo-600"><i
+                                                    class="fas fa-pen text-[9px]"></i></button>
+                                            <button onclick="deleteOption('<%= opt.id %>')"
+                                                class="hover:text-red-600"><i
+                                                    class="fas fa-times text-[9px]"></i></button>
+                                        </div>
+                                </div>
+                                <% }) %>
+                                    <% } else { %>
+                                        <p class="text-[11px] text-gray-400 italic">No options defined yet.</p>
+                                        <% } %>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-50 dark:border-gray-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Linked
+                                Categories</span>
+                            <button
+                                onclick="openLinkCategoryModal('<%= attr.id %>', '<%= attr.name %>', '<%= JSON.stringify(attr.categories.map(c => c.id)) %>')"
+                                class="text-[10px] font-bold text-emerald-600 hover:underline uppercase">
+                                <i class="fas fa-link mr-1"></i> Link
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <% if(attr.categories && attr.categories.length> 0) { %>
+                                <% attr.categories.forEach(cat=> { %>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/30 text-[10px] text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">
+                                        <%= cat.name %>
+                                    </span>
+                                    <% }) %>
+                                        <% } else { %>
+                                            <p class="text-[10px] text-gray-400 italic">All Categories (Global)</p>
+                                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+    </div>
+</div>
+
+<!-- Attribute Modal (Create/Edit) -->
+<div id="attributeModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('attributeModal')"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div
+                class="p-6 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 id="attributeModalTitle" class="text-sm font-bold text-gray-900 dark:text-white">Add New Attribute
+                </h3>
+                <button onclick="closeModal('attributeModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <form id="attributeForm" class="p-6 space-y-5">
+                <input type="hidden" id="attributeId">
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider px-1">Attribute
+                        Name</label>
+                    <input type="text" id="attributeName" required placeholder="e.g. Color, Size, Material"
+                        class="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-2xl font-medium text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                </div>
+                <button type="submit"
+                    class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                    Save Attribute
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Option Modal (Create/Edit) -->
+<div id="optionModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('optionModal')"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div
+                class="p-6 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 id="optionModalTitle" class="text-sm font-bold text-gray-900 dark:text-white">Add Option</h3>
+                <button onclick="closeModal('optionModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <form id="optionForm" class="p-6 space-y-5">
+                <input type="hidden" id="optionAttributeId">
+                <input type="hidden" id="optionId">
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider px-1">Option
+                        Value</label>
+                    <input type="text" id="optionValue" required placeholder="e.g. XL, Red, 32GB"
+                        class="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-2xl font-medium text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                </div>
+                <button type="submit"
+                    class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+                    Save Option
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Link Category Modal -->
+<div id="linkCategoryModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('linkCategoryModal')"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div
+                class="p-6 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 id="linkCategoryModalTitle" class="text-sm font-bold text-gray-900 dark:text-white">Link Attribute
+                    to Categories</h3>
+                <button onclick="closeModal('linkCategoryModal')" class="text-gray-400 hover:text-gray-600"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 max-h-[60vh] overflow-y-auto">
+                <input type="hidden" id="linkAttributeId">
+                <div class="space-y-3">
+                    <% categories.forEach(cat=> { %>
+                        <label
+                            class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-700 cursor-pointer hover:border-indigo-500/50 transition-all">
+                            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                <%= cat.name %>
+                            </span>
+                            <input type="checkbox"
+                                class="category-checkbox w-5 h-5 rounded-lg border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                value="<%= cat.id %>" onchange="toggleCategoryLink(this)">
+                        </label>
+                        <% }) %>
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50 dark:bg-gray-900/50 flex justify-end">
+                <button onclick="closeModal('linkCategoryModal')"
+                    class="px-6 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-bold text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    const closeModal = (id) => {
+        document.getElementById(id).classList.add('hidden');
+        if (id === 'attributeModal') {
+            document.getElementById('attributeId').value = '';
+            document.getElementById('attributeName').value = '';
+            document.getElementById('attributeModalTitle').innerText = 'Add New Attribute';
+        } else if (id === 'optionModal') {
+            document.getElementById('optionId').value = '';
+            document.getElementById('optionValue').value = '';
+            document.getElementById('optionAttributeId').value = '';
+            document.getElementById('optionModalTitle').innerText = 'Add Option';
+        } else if (id === 'linkCategoryModal') {
+            document.getElementById('linkAttributeId').value = '';
+            document.querySelectorAll('.category-checkbox').forEach(cb => cb.checked = false);
+        }
+    };
+
+    const handleRequest = async (url, data) => {
+        try {
+            const res = await axios.post(url, data);
+            if (res.data.success) {
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire('Error', err.response?.data?.message || 'Something went wrong', 'error');
+        }
+    };
+
+    // --- Attributes ---
+
+    document.getElementById('attributeForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('attributeId').value;
+        const name = document.getElementById('attributeName').value;
+        const url = id ? `/admin/attributes/edit/${id}` : '/admin/attributes/create';
+        await handleRequest(url, { name });
+    };
+
+    const editAttribute = (id, name) => {
+        document.getElementById('attributeId').value = id;
+        document.getElementById('attributeName').value = name;
+        document.getElementById('attributeModalTitle').innerText = 'Edit Attribute';
+        openModal('attributeModal');
+    };
+
+    const deleteAttribute = (id) => {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "This will delete all its options as well!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                await handleRequest(`/admin/attributes/delete/${id}`, {});
+            }
+        });
+    };
+
+    // --- Options ---
+
+    const openOptionModal = (attrId, attrName) => {
+        document.getElementById('optionAttributeId').value = attrId;
+        document.getElementById('optionModalTitle').innerText = `Add Option for ${attrName}`;
+        openModal('optionModal');
+    };
+
+    document.getElementById('optionForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('optionId').value;
+        const attrId = document.getElementById('optionAttributeId').value;
+        const value = document.getElementById('optionValue').value;
+        const url = id ? `/admin/attributes/options/edit/${id}` : '/admin/attributes/options/create';
+        await handleRequest(url, { attributeId: attrId, value });
+    };
+
+    const editOption = (id, value, attrId, attrName) => {
+        document.getElementById('optionId').value = id;
+        document.getElementById('optionValue').value = value;
+        document.getElementById('optionAttributeId').value = attrId;
+        document.getElementById('optionModalTitle').innerText = `Edit Option for ${attrName}`;
+        openModal('optionModal');
+    };
+
+    const deleteOption = (id) => {
+        Swal.fire({
+            title: 'Delete this option?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Yes'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                await handleRequest(`/admin/attributes/options/delete/${id}`, {});
+            }
+        });
+    };
+
+    // --- Category Linking ---
+
+    const openLinkCategoryModal = (attrId, attrName, linkedIdsJson) => {
+        document.getElementById('linkAttributeId').value = attrId;
+        document.getElementById('linkCategoryModalTitle').innerText = `Link ${attrName} to Categories`;
+
+        const linkedIds = JSON.parse(linkedIdsJson);
+        document.querySelectorAll('.category-checkbox').forEach(cb => {
+            cb.checked = linkedIds.includes(parseInt(cb.value));
+        });
+
+        openModal('linkCategoryModal');
+    };
+
+    const toggleCategoryLink = async (checkbox) => {
+        const attributeId = document.getElementById('linkAttributeId').value;
+        const categoryId = checkbox.value;
+        const url = checkbox.checked ? '/admin/attributes/link-category' : '/admin/attributes/unlink-category';
+
+        try {
+            const res = await axios.post(url, { attributeId, categoryId });
+            if (!res.data.success) {
+                checkbox.checked = !checkbox.checked; // Revert
+                Swal.fire('Error', res.data.message, 'error');
+            }
+        } catch (err) {
+            checkbox.checked = !checkbox.checked; // Revert
+            Swal.fire('Error', err.response?.data?.message || 'Failed to update link', 'error');
+        }
+    };
+</script>

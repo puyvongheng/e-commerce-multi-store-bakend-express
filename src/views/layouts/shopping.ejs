@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<%- include('./global/head') %>
+
+    <!-- Core Utilities -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <body class=" dark:bg-gray-900 bg-gray-50/50 selection:bg-orange-100 selection:text-orange-600">
+
+
+        <!-- Sidebar Backdrop (for mobile) -->
+        <div id="sidebar-backdrop"
+            onclick="document.getElementById('sidebar').classList.add('-translate-x-full'); this.classList.add('hidden');"
+            class="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm hidden lg:hidden"></div>
+        <div class="min-h-screen flex flex-col">
+
+
+            <!-- Shopping Dedicated Header -->
+            <%- include('./shopping/nav') %>
+
+
+                <!-- Main Content Area: Full Width for Shopping -->
+                <main class="flex-1 dark:bg-gray-900 overflow-x-hidden relative">
+                    <!-- Global Sidebar (Hidden on Desktop for Shopping Layout, accessible via mobile menu) -->
+
+
+                    <div class="hidden">
+                        <%- include('./admins/Sidebar') %>
+                    </div>
+
+
+                    <div id="main-content" class="w-full">
+                        <%- body %>
+                    </div>
+                </main>
+
+                <!-- Shopping Dedicated Footer -->
+                <%- include('./shopping/footer') %>
+
+                    <!-- Mobile Specific Elements -->
+                    <%- include('./shopping/nav-buttom') %>
+        </div>
+
+        <!-- UI Interaction Scripts -->
+        <%- include('./global/script') %>
+
+            <style>
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 5px;
+                }
+
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background: #e2e8f0;
+                    border-radius: 20px;
+                }
+
+                .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background: #1f2937;
+                }
+
+                .animate-in {
+                    animation: animateIn 0.7s ease-out forwards;
+                }
+
+                @keyframes animateIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(10px);
+                    }
+
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            </style>
+    </body>
+
+</html>

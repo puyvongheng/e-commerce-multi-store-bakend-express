@@ -1,0 +1,11 @@
+<% const _type=type || 'text' ; const _value=value || '' ; %>
+
+    <input type="<%= _type %>" 
+    step="any"
+
+    id="<%= typeof id !== 'undefined' ? id : '' %>" name="<%= name %>" value="<%= _value %>"
+        placeholder="<%= placeholder || '' %>" class="w-full px-3 py-2 text-sm border rounded-full
+         bg-white dark:bg-gray-900
+         dark:text-white
+         border-gray-200 dark:border-gray-700
+         focus:ring-2 focus:ring-orange-500 focus:outline-none" />

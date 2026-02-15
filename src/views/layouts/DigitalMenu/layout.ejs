@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<%- include('../global/head') %>
+
+    <!-- Advanced Typography & Motion -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --font-outfit: 'Outfit', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-outfit), sans-serif;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .dark .glass-morphism {
+            background: rgba(15, 23, 42, 0.7);
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+        <main class="min-h-screen">
+            <%- body %>
+        </main>
+
+        <%- include('../global/script') %>
+    </body>
+
+</html>

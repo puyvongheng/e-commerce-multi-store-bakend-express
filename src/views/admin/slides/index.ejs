@@ -1,0 +1,362 @@
+<div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+
+        <%- include('../../components/SectionHeader/SectionHeader', { title: '  គ្រប់គ្រងស្លាយ (Slideshow)' ,
+            description: '  គ្រប់គ្រងផ្ទាំងបដាផ្សព្វផ្សាយនៅលើទំព័រដើម' }) %>
+
+
+
+            <button onclick="openModal('createModal')"
+                class="bg-gray-900 dark:bg-white dark:text-gray-900 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm flex items-center gap-2 group">
+                <i class="fas fa-plus text-[10px] group-hover:rotate-90 transition-transform"></i> បន្ថែមស្លាយថ្មី
+            </button>
+    </div>
+
+    <!-- Slides Table -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left">
+                <thead>
+                    <tr
+                        class="text-[11px] text-gray-400 dark:text-gray-500 font-semibold border-b border-gray-50 dark:border-gray-700 uppercase tracking-wider">
+                        <th class="px-8 py-5">លំដាប់</th>
+                        <th class="px-6 py-5">រូបភាព</th>
+                        <th class="px-6 py-5">ចំណងជើង</th>
+                        <th class="px-6 py-5">តំណភ្ជាប់ (Link)</th>
+                        <th class="px-6 py-5 text-center">ស្ថានភាព</th>
+                        <th class="px-8 py-5 text-right">សកម្មភាព</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
+                    <% slides.forEach((slide)=> { %>
+                        <tr class="group hover:bg-gray-50/50 dark:hover:bg-gray-900/40 transition-all">
+                            <td class="px-8 py-5">
+                                <span
+                                    class="inline-flex items-center justify-center w-7 h-7 bg-gray-50 dark:bg-gray-900 text-[11px] font-bold text-gray-600 dark:text-gray-400 rounded-lg border border-gray-100 dark:border-gray-800">
+                                    <%= slide.order %>
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-5">
+                                <div
+                                    class="w-32 h-16 rounded-xl bg-gray-50 dark:bg-gray-900 overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm group-hover:scale-[1.02] transition-transform">
+                                    <img src="<%= slide.image && (slide.image.startsWith('http') || slide.image.startsWith('https')) ? slide.image : '/uploads/slides/' + slide.image %>"
+                                        class="w-full h-full object-cover"
+                                        onerror="this.src='https://ui-avatars.com/api/?name=Slide&background=f3f4f6&color=9ca3af'">
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-5">
+                                <p class="text-xs font-bold text-gray-900 dark:text-white leading-tight mb-0.5">
+                                    <%= slide.title || 'គ្មានចំណងជើង' %>
+                                </p>
+                            </td>
+
+                            <td class="px-6 py-5">
+                                <a href="<%= slide.link %>" target="_blank"
+                                    class="text-[11px] text-indigo-500 dark:text-indigo-400 font-semibold hover:underline truncate max-w-[150px] inline-block tracking-tight">
+                                    <%= slide.link || '-' %>
+                                </a>
+                            </td>
+
+                            <td class="px-6 py-5 text-center">
+                                <% if(slide.isActive) { %>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-emerald-100 dark:border-emerald-900/50">
+                                        <span class="w-1 h-1 bg-emerald-500 rounded-full animate-pulse"></span>
+                                        សកម្ម
+                                    </span>
+                                    <% } else { %>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-500 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-gray-100 dark:border-gray-800">
+                                            <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                                            បិទ
+                                        </span>
+                                        <% } %>
+                            </td>
+
+                            <td class="px-8 py-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button onclick="openEditModal(this)" data-id="<%= slide.id %>"
+                                        data-title="<%= slide.title %>" data-link="<%= slide.link %>"
+                                        data-order="<%= slide.order %>" data-active="<%= slide.isActive %>"
+                                        class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-all flex items-center justify-center">
+                                        <i class="fas fa-pen text-[10px]"></i>
+                                    </button>
+                                    <button onclick="deleteSlide('<%= slide.id %>')"
+                                        class="w-8 h-8 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all flex items-center justify-center">
+                                        <i class="fas fa-trash-alt text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+
+                            <% if(slides.length===0) { %>
+                                <tr>
+                                    <td colspan="6" class="px-8 py-20 text-center">
+                                        <div
+                                            class="w-16 h-16 bg-gray-50 dark:bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200">
+                                            <i class="fas fa-images text-2xl"></i>
+                                        </div>
+                                        <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-1">មិនមានស្លាយឡើយ
+                                        </h4>
+                                        <p class="text-[11px] text-gray-400 font-medium">
+                                            សូមចាប់ផ្តើមដោយការបន្ថែមបដាផ្សព្វផ្សាយដំបូងរបស់អ្នក។</p>
+                                    </td>
+                                </tr>
+                                <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- CREATE MODAL -->
+<div id="createModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+            onclick="closeModal('createModal')"></div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-md w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">បន្ថែមស្លាយថ្មី</h3>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">បង្កើតបដាផ្សព្វផ្សាយថ្មីសម្រាប់ទំព័រដើម</p>
+                    </div>
+                    <button onclick="closeModal('createModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="createForm" enctype="multipart/form-data" class="space-y-6">
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ចំណងជើង
+                            (Title)</label>
+                        <input type="text" name="title" placeholder="ឧទាហរណ៍៖ ការបញ្ចុះតម្លៃមហាសាល"
+                            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">តំណភ្ជាប់
+                            (Link)</label>
+                        <input type="text" name="link" placeholder="https://..."
+                            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-5">
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">លំដាប់បង្ហាញ</label>
+                            <input type="number" name="order" value="0"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                        </div>
+                        <div
+                            class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl mt-6">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">សកម្ម</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="isActive" class="sr-only peer" checked>
+                                <div
+                                    class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-orange-600">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">រូបភាពស្លាយ</label>
+                        <div
+                            class="group relative w-full h-32 bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-orange-500 transition-all">
+                            <i
+                                class="fas fa-cloud-upload-alt text-2xl text-gray-300 group-hover:text-orange-500 mb-2 transition-colors"></i>
+                            <span
+                                class="text-[10px] font-bold text-gray-400 group-hover:text-orange-500 transition-colors uppercase">ចុចដើម្បីជ្រើសរើសរូបភាព</span>
+                            <input type="file" name="image" accept="image/*" required
+                                class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex gap-4">
+                        <button type="button" onclick="closeModal('createModal')"
+                            class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                        <button type="submit" id="createBtn"
+                            class="flex-1 py-3.5 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-600 dark:hover:bg-orange-600 dark:hover:text-white transition-all shadow-sm active:scale-95">បង្កើតស្លាយ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="fixed inset-0 z-[100] hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 p-0">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeModal('editModal')">
+        </div>
+        <div
+            class="relative bg-white dark:bg-gray-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-md w-full border border-gray-100 dark:border-gray-800">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">កែប្រែស្លាយ</h3>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">កែប្រែព័ត៌មានបដាផ្សព្វផ្សាយ</p>
+                    </div>
+                    <button onclick="closeModal('editModal')"
+                        class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-rose-500 transition-all">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <form id="editForm" enctype="multipart/form-data" class="space-y-6">
+                    <input type="hidden" id="editId" name="id">
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ចំណងជើង</label>
+                        <input type="text" id="editTitle" name="title"
+                            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">តំណភ្ជាប់</label>
+                        <input type="text" id="editLink" name="link"
+                            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-5">
+                        <div>
+                            <label
+                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">លំដាប់</label>
+                            <input type="number" id="editOrder" name="order"
+                                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-900 dark:text-white focus:border-orange-500 transition-all outline-none">
+                        </div>
+                        <div
+                            class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl mt-6">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">សកម្ម</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="editActive" name="isActive" class="sr-only peer">
+                                <div
+                                    class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-orange-600">
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">ប្តូររូបភាព
+                            (ប្រសិនបើមាន)</label>
+                        <div
+                            class="group relative w-full h-24 bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-orange-500 transition-all">
+                            <i
+                                class="fas fa-sync text-lg text-gray-300 group-hover:text-orange-500 mb-1 transition-colors"></i>
+                            <span
+                                class="text-[9px] font-bold text-gray-400 group-hover:text-orange-500 transition-colors uppercase">ប្តូររូបភាពថ្មី</span>
+                            <input type="file" name="image" accept="image/*"
+                                class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex gap-4">
+                        <button type="button" onclick="closeModal('editModal')"
+                            class="flex-1 py-3.5 bg-gray-50 dark:bg-gray-800 text-xs font-bold text-gray-500 uppercase tracking-widest rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-all">បោះបង់</button>
+                        <button type="submit"
+                            class="flex-1 py-3.5 bg-orange-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-orange-700 transition-all shadow-sm active:scale-95">រក្សាទុក</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.body.style.overflow = 'auto'; }
+
+    function openEditModal(btn) {
+        document.getElementById('editId').value = btn.dataset.id;
+        document.getElementById('editTitle').value = btn.dataset.title;
+        document.getElementById('editLink').value = btn.dataset.link;
+        document.getElementById('editOrder').value = btn.dataset.order;
+        document.getElementById('editActive').checked = btn.dataset.active === 'true';
+        openModal('editModal');
+    }
+
+    const handleRequest = async (url, method, data, btn = null) => {
+        const isDark = document.documentElement.classList.contains('dark');
+        let originalText = "";
+        if (btn) { originalText = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i>'; }
+
+        try {
+            const res = await axios({ method, url, data });
+            if (res.data && res.data.success) {
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'កំហុសប្រតិបត្តិការ',
+                text: err.response?.data?.message || err.message,
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#ffffff' : '#111827',
+                confirmButtonColor: '#4f46e5'
+            });
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = originalText; }
+        }
+    };
+
+    document.getElementById('createForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        await handleRequest('/admin/slides/create', 'POST', formData, document.getElementById('createBtn'));
+    });
+
+    document.getElementById('editForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const id = document.getElementById('editId').value;
+        await handleRequest(`/admin/slides/edit/${id}`, 'POST', formData, e.submitter);
+    });
+
+    async function deleteSlide(id) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const result = await Swal.fire({
+            title: "លុបស្លាយចេញ?",
+            text: "តើអ្នកប្រាកដថាចង់លុបបដានេះចេញពីប្រព័ន្ធមែនទេ?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: '#f43f5e',
+            cancelButtonColor: '#9ca3af',
+            confirmButtonText: "បាទ, លុប",
+            cancelButtonText: "បោះបង់",
+            background: isDark ? '#1f2937' : '#ffffff',
+            color: isDark ? '#ffffff' : '#111827'
+        });
+        if (result.isConfirmed) {
+            await handleRequest(`/admin/slides/delete/${id}`, "POST", {});
+        }
+    }
+</script>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>

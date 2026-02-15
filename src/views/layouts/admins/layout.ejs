@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="km">
+<%- include('../global/head') %>
+
+    <!-- Core Utilities -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <body
+        class="bg-gray-300 dark:bg-gray-950 font-sans text-gray-900 dark:text-gray-100 selection:bg-orange-100 selection:text-orange-600">
+        <!-- Sidebar Mobile Backdrop -->
+        <div id="sidebar-backdrop"
+            onclick="document.getElementById('sidebar').classList.add('-translate-x-full'); this.classList.add('hidden');"
+            class="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm hidden lg:hidden"></div>
+
+        <div class="flex h-screen overflow-hidden">
+            <!-- Sidebar Navigation -->
+            <%- include('./Sidebar') %>
+
+                <!-- Content Area -->
+                <div id="main-content" class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+                    <!-- Global Header -->
+                    <%- include('./header') %>
+
+                        <!-- Main Scrollable Area -->
+                        <main class="flex-1 overflow-y-auto p-4 md:p-8 lg:p-10 scroll-smooth">
+                            <div class="max-w-7xl mx-auto animate-pageEntry">
+                                <%- body %>
+                            </div>
+                        </main>
+                </div>
+        </div>
+
+        <!-- UI Interaction Scripts -->
+        <%- include('../global/script') %>
+    </body>
+
+</html>

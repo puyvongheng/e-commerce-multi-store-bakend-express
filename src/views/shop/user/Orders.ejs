@@ -1,0 +1,230 @@
+<div class="bg-gray-50 dark:bg-gray-900 min-h-screen pb-20">
+    <!-- Breadcrumbs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <nav class="flex items-center gap-2 text-sm text-gray-500">
+            <a href="/shop" class="hover:text-orange-600 transition-colors">Home</a>
+            <span class="opacity-40">/</span>
+            <span class="text-gray-900 dark:text-gray-100">Order History</span>
+        </nav>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Dashboard Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white mb-2">My Orders</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Track your packages and view your purchase history.
+                </p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div
+                    class="bg-white dark:bg-gray-800 px-5 py-3 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 text-center min-w-[120px]">
+                    <div
+                        class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">
+                        Total Orders</div>
+                    <div class="text-xl font-semibold text-gray-900 dark:text-white">
+                        <%= orders.length %>
+                    </div>
+                </div>
+                <button
+                    class="bg-gray-900 dark:bg-gray-100 dark:text-gray-900 text-white px-6 py-3 rounded-xl text-sm font-medium hover:bg-orange-600 dark:hover:bg-orange-500 hover:text-white transition-all">
+                    Support Hub
+                </button>
+            </div>
+        </div>
+
+        <!-- Orders Navigation Tabs -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden mb-8">
+            <div class="flex overflow-x-auto no-scrollbar">
+                <% const tabs=[ { id: 'all' , label: 'All Orders' }, { id: 'pending' , label: 'To Pay' }, {
+                    id: 'processing' , label: 'To Ship' }, { id: 'shipped' , label: 'To Receive' }, { id: 'completed' ,
+                    label: 'Completed' }, { id: 'cancelled' , label: 'Cancelled' } ]; %>
+                    <% tabs.forEach(tab=> { %>
+                        <a href="/orders?status=<%= tab.id %>"
+                            class="flex-1 px-6 py-4 text-xs font-medium transition-all text-center whitespace-nowrap border-b-2
+                       <%= (currentStatus === tab.id) 
+                           ? 'text-orange-600 border-orange-600 bg-orange-50/30 dark:bg-orange-900/10' 
+                           : 'text-gray-400 dark:text-gray-500 border-transparent hover:text-gray-600 dark:hover:text-gray-300' %>">
+                            <%= tab.label %>
+                        </a>
+                        <% }) %>
+            </div>
+        </div>
+
+        <% if(orders && orders.length> 0) { %>
+            <div class="space-y-6">
+                <% orders.forEach(order=> { %>
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-md transition-all">
+
+                        <!-- Order Strip Header -->
+                        <div
+                            class="bg-gray-50/50 dark:bg-gray-800/50 px-6 py-4 border-b border-gray-50 dark:border-gray-700 flex flex-col md:flex-row justify-between md:items-center gap-4">
+                            <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+                                <div>
+                                    <div
+                                        class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">
+                                        Order ID</div>
+                                    <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">#<%=
+                                            order.orderNumber %>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div
+                                        class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">
+                                        Date</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                                        <%= new Date(order.createdAt).toLocaleDateString('en-US', { day: '2-digit' ,
+                                            month: 'short' , year: 'numeric' }) %>
+                                    </div>
+                                </div>
+                                <% if(order.Store) { %>
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center text-orange-600 dark:text-orange-400">
+                                            <i class="fas fa-store text-[10px]"></i>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                            <%= order.Store.name %>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                            </div>
+
+                            <% let statusClasses='bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400' ;
+                                let statusIcon='fa-clock' ; if(order.status==='completed' ) {
+                                statusClasses='bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400'
+                                ; statusIcon='fa-check-circle' ; } else if(order.status==='shipped' ) {
+                                statusClasses='bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' ;
+                                statusIcon='fa-truck' ; } else if(order.status==='cancelled' ) {
+                                statusClasses='bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400' ;
+                                statusIcon='fa-times-circle' ; } %>
+                                <div
+                                    class="<%= statusClasses %> px-4 py-2 rounded-xl text-[10px] font-semibold uppercase tracking-widest flex items-center gap-2">
+                                    <i class="fas <%= statusIcon %>"></i>
+                                    <%= order.status %>
+                                </div>
+                        </div>
+
+                        <!-- Order Products -->
+                        <div class="p-6">
+                            <div class="space-y-6">
+                                <% order.orderItems.forEach(item=> { %>
+                                    <div class="flex items-center gap-6">
+                                        <div
+                                            class="w-16 h-16 bg-gray-50 dark:bg-gray-700/50 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 p-2 flex-shrink-0">
+                                            <% if (item.product && (item.product.image || item.product.images)) { %>
+                                                <% const imgUrl=item.product.images ? item.product.images.split(',')[0]
+                                                    : item.product.image; %>
+                                                    <img src="/uploads/products/<%= imgUrl %>"
+                                                        class="w-full h-full object-contain"
+                                                        onerror="this.src='/assets/img/placeholder.png'">
+                                                    <% } else { %>
+                                                        <div
+                                                            class="w-full h-full flex items-center justify-center text-gray-200 dark:text-gray-600">
+                                                            <i class="fas fa-image text-xl"></i>
+                                                        </div>
+                                                        <% } %>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                                <%= item.product ? item.product.name : 'Unknown Product' %>
+                                            </h4>
+
+                                            <% if (item.productVariant && item.productVariant.attributeOptions) { %>
+                                                <div class="flex flex-wrap gap-2 mt-1">
+                                                    <% item.productVariant.attributeOptions.forEach(opt=> { %>
+                                                        <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                                                            <%= opt.attribute ? opt.attribute.name : 'Selection' %>:
+                                                                <span class="text-gray-900 dark:text-gray-200">
+                                                                    <%= opt.value %>
+                                                                </span>
+                                                        </span>
+                                                        <% }) %>
+                                                </div>
+                                                <% } %>
+
+                                                    <div class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                                                        Qty: <%= item.quantity %> &nbsp; • &nbsp; Price: $<%=
+                                                                parseFloat(item.price).toFixed(2) %>
+                                                    </div>
+                                        </div>
+                                        <div class="text-sm font-semibold text-gray-900 dark:text-white">
+                                            $<%= (parseFloat(item.price) * item.quantity).toFixed(2) %>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+                            </div>
+
+                            <hr class="my-6 border-gray-50 dark:border-gray-700">
+
+                            <!-- Order Footer Actions -->
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div class="flex items-center gap-3">
+                                    <button
+                                        class="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                                        View Receipt
+                                    </button>
+                                    <button
+                                        class="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                                        Reorder
+                                    </button>
+                                </div>
+
+                                <div
+                                    class="flex items-center gap-4 bg-gray-50 dark:bg-gray-700/30 px-6 py-3 rounded-xl border border-gray-100 dark:border-gray-700/50">
+                                    <div
+                                        class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                                        Total Amount</div>
+                                    <div class="text-xl font-bold text-gray-900 dark:text-white">
+                                        <span class="text-orange-600 dark:text-orange-400 font-medium text-sm">$</span>
+                                        <%= parseFloat(order.totalPrice).toFixed(2) %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Aria -->
+                        <% if(order.status !=='cancelled' ) { %>
+                            <div class="px-6 pb-6">
+                                <div class="w-full h-1 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-orange-600"
+                                        style="width: <%= order.status === 'completed' ? '100' : (order.status === 'shipped' ? '70' : '35') %>%">
+                                    </div>
+                                </div>
+                            </div>
+                            <% } %>
+                    </div>
+                    <% }) %>
+            </div>
+            <% } else { %>
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl p-16 text-center border border-gray-100 dark:border-gray-700 shadow-sm">
+                    <div
+                        class="w-16 h-16 bg-gray-50 dark:bg-gray-700/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-box-open text-2xl text-gray-300 dark:text-gray-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No orders found</h3>
+                    <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 text-sm">
+                        You haven't placed any orders that match this status yet.
+                    </p>
+                    <a href="/shop"
+                        class="inline-flex items-center px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-xl hover:bg-orange-600 dark:hover:bg-orange-500 hover:text-white transition-all text-sm">
+                        Start Shopping
+                    </a>
+                </div>
+                <% } %>
+    </div>
+</div>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>

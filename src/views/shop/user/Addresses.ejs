@@ -1,0 +1,327 @@
+<div class="bg-[#F8F9FB] dark:bg-[#0B0F1A] min-h-screen pb-24 transition-colors duration-500">
+    <!-- Sophisticated Header & Navigation -->
+    <div
+        class="bg-white dark:bg-[#111827] border-b border-gray-100 dark:border-gray-800/50 sticky top-0 z-30 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <nav class="flex items-center gap-2 text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                    <a href="/shop"
+                        class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">ទំព័រដើម</a>
+                    <i class="fas fa-chevron-right text-[7px] opacity-40"></i>
+                    <a href="/profile"
+                        class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">គណនី</a>
+                    <i class="fas fa-chevron-right text-[7px] opacity-40"></i>
+                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold">អាសយដ្ឋានដឹកជញ្ជូន</span>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <div
+                        class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100/50 dark:border-indigo-500/20">
+                        <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse"></div>
+                        <span
+                            class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">ប្រព័ន្ធដំណើរការធម្មតា</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <!-- Hero Section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+            <div class="space-y-3">
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                    អាសយដ្ឋាន <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">របស់ខ្ញុំ</span>
+                </h1>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400 max-w-md leading-relaxed">
+                    គ្រប់គ្រងទីតាំងដឹកជញ្ជូនរបស់អ្នកដោយភាពជាក់លាក់។ បន្ថែម កែសម្រួល
+                    ឬកំណត់ទីតាំងចម្បងសម្រាប់បទពិសោធន៍ទិញទំនិញកាន់តែប្រសើរ។
+                </p>
+            </div>
+
+            <button onclick="openAddressModal()"
+                class="group relative inline-flex items-center gap-3 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-bold text-sm overflow-hidden transition-all hover:scale-[1.02] active:scale-95 shadow-2xl shadow-gray-200 dark:shadow-none">
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-violet-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                </div>
+                <i
+                    class="fas fa-plus-circle text-lg relative z-10 transition-transform group-hover:rotate-90 duration-500"></i>
+                <span class="relative z-10">បន្ថែមទីតាំងថ្មី</span>
+            </button>
+        </div>
+
+        <!-- Addresses Portfolio -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <% if(addresses && addresses.length> 0) { %>
+                <% addresses.forEach(addr=> { %>
+                    <div
+                        class="group relative bg-white dark:bg-[#111827] rounded-[32px] p-8 border border-gray-100 dark:border-gray-800 hover:border-indigo-500/30 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-500/10">
+                        <!-- Default Badge -->
+                        <% if(addr.isDefault) { %>
+                            <div
+                                class="absolute -top-4 left-8 px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[9px] font-black uppercase tracking-widest rounded-full shadow-lg border-4 border-white dark:border-[#111827] z-10">
+                                ទីតាំងចម្បង
+                            </div>
+                            <% } %>
+
+                                <!-- Card Header -->
+                                <div class="flex items-start justify-between mb-10">
+                                    <div
+                                        class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-900/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400 border border-indigo-100/50 dark:border-indigo-500/10 group-hover:scale-110 transition-all duration-500">
+                                        <i
+                                            class="fas <%= addr.type === 'Office' ? 'fa-building' : (addr.type === 'Home' ? 'fa-house-user' : 'fa-map-pin') %> text-2xl"></i>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="editHub(<%= addr.id %>)"
+                                            class="w-10 h-10 rounded-xl bg-gray-50/50 dark:bg-gray-800/50 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all flex items-center justify-center border border-gray-100/50 dark:border-gray-700/50">
+                                            <i class="fas fa-pencil-alt text-xs"></i>
+                                        </button>
+                                        <button onclick="deleteAddress(<%= addr.id %>)"
+                                            class="w-10 h-10 rounded-xl bg-gray-50/50 dark:bg-gray-800/50 text-gray-400 hover:text-rose-500 transition-all flex items-center justify-center border border-gray-100/50 dark:border-gray-700/50">
+                                            <i class="far fa-trash-alt text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Content Hierarchy -->
+                                <div class="space-y-6">
+                                    <div>
+                                        <h4
+                                            class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">
+                                            ប្រភេទទីតាំង</h4>
+                                        <p class="text-xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                                            <%= addr.type==='Home' ? 'ផ្ទះ' : (addr.type==='Office' ? 'កន្លែងធ្វើការ' :
+                                                addr.type) %>
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <h4
+                                            class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">
+                                            ព័ត៌មានលម្អិត</h4>
+                                        <div class="space-y-1">
+                                            <p
+                                                class="text-sm font-semibold text-gray-700 dark:text-gray-300 leading-relaxed">
+                                                <%= addr.addressLine1 %>
+                                            </p>
+                                            <p class="text-sm font-medium text-gray-400 dark:text-gray-500">
+                                                <%= addr.city %>, <%= addr.postalCode %>
+                                            </p>
+                                            <div class="pt-2 flex items-center gap-2">
+                                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                                <span
+                                                    class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider">
+                                                    <%= addr.country %>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Zone -->
+                                <div class="mt-10 pt-8 border-t border-gray-50 dark:border-gray-800">
+                                    <% if(!addr.isDefault) { %>
+                                        <button onclick="setDefault(<%= addr.id %>)"
+                                            class="w-full py-4 rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400 font-bold text-[10px] uppercase tracking-widest hover:bg-gray-900 dark:hover:bg-white hover:text-white dark:hover:text-gray-900 hover:border-transparent transition-all duration-300 transform active:scale-95">
+                                            កំណត់ជាទីតាំងចម្បង
+                                        </button>
+                                        <% } else { %>
+                                            <div
+                                                class="w-full py-4 px-6 bg-indigo-50/50 dark:bg-indigo-900/10 rounded-2xl border border-indigo-100/30 dark:border-indigo-500/20 flex items-center justify-center gap-3">
+                                                <i class="fas fa-check-circle text-indigo-600 dark:text-indigo-400"></i>
+                                                <span
+                                                    class="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">កំពុងប្រើប្រាស់</span>
+                                            </div>
+                                            <% } %>
+                                </div>
+                    </div>
+                    <% }) %>
+                        <% } else { %>
+                            <!-- Elegant Empty State -->
+                            <div class="col-span-full">
+                                <div
+                                    class="bg-white dark:bg-[#111827] rounded-[40px] p-20 text-center border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-100 dark:shadow-none relative overflow-hidden">
+                                    <div
+                                        class="absolute top-0 right-0 w-64 h-64 bg-indigo-50 dark:bg-indigo-900/5 rounded-full -mr-20 -mt-20 blur-3xl opacity-50">
+                                    </div>
+
+                                    <div class="relative z-10">
+                                        <div
+                                            class="w-32 h-32 bg-indigo-50 dark:bg-indigo-900/10 rounded-full flex items-center justify-center mx-auto mb-10 border-4 border-white dark:border-[#111827] shadow-xl">
+                                            <i
+                                                class="fas fa-map-marked-alt text-5xl text-indigo-200 dark:text-indigo-900/30"></i>
+                                        </div>
+                                        <h3 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-6">
+                                            មិនទាន់មានទីតាំងនៅឡើយ</h3>
+                                        <p
+                                            class="text-gray-400 dark:text-gray-500 max-w-sm mx-auto mb-12 text-sm font-medium leading-relaxed">
+                                            បណ្តាញដឹកជញ្ជូនរបស់អ្នកមិនទាន់ត្រូវបានកំណត់។
+                                            សូមបន្ថែមទីតាំងដំបូងរបស់អ្នកដើម្បីចាប់ផ្ដើមការបញ្ជាទិញ។
+                                        </p>
+                                        <button onclick="openAddressModal()"
+                                            class="inline-flex items-center gap-3 px-12 py-5 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20 active:scale-95 text-xs uppercase tracking-widest">
+                                            <i class="fas fa-map-pin"></i>
+                                            បន្ថែមទីតាំងថ្មី
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ADDRESSES = <%- JSON.stringify(addresses || []) %>;
+
+    function editHub(id) {
+        const addr = ADDRESSES.find(a => a.id === id);
+        if (addr) openAddressModal(addr);
+    }
+
+    async function openAddressModal(addr = null) {
+        const isEdit = !!addr;
+        const isDark = document.documentElement.classList.contains('dark');
+
+        const { value: formValues } = await Swal.fire({
+            title: `<div class="text-xl font-black uppercase tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}">${isEdit ? 'កែសម្រួលទីតាំង' : 'បន្ថែមទីតាំងថ្មី'}</div>`,
+            html: `
+            <div class="space-y-6 text-left p-2">
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">ប្រភេទទីតាំង</label>
+                    <select id="swal-type" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all appearance-none cursor-pointer">
+                        <option value="Home" ${addr?.type === 'Home' ? 'selected' : ''}>ផ្ទះ</option>
+                        <option value="Office" ${addr?.type === 'Office' ? 'selected' : ''}>កន្លែងធ្វើការ</option>
+                        <option value="Warehouse" ${addr?.type === 'Warehouse' ? 'selected' : ''}>ឃ្លាំងទំនិញ</option>
+                        <option value="Other" ${addr?.type === 'Other' ? 'selected' : ''}>ផ្សេងៗ</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">ឈ្មោះអ្នកទទួល</label>
+                        <input id="swal-fullName" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all" placeholder="បញ្ចូលឈ្មោះ" value="${addr?.fullName || ''}">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">លេខទូរស័ព្ទ</label>
+                        <input id="swal-phone" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all" placeholder="+855..." value="${addr?.phone || ''}">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">អាសយដ្ឋាន (ផ្ទះ, ផ្លូវ)</label>
+                    <input id="swal-addr1" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all" placeholder="លេខផ្ទះ លេខផ្លូវ ឬតំបន់" value="${addr?.addressLine1 || ''}">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">ទីក្រុង/ខេត្ត</label>
+                        <input id="swal-city" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all" placeholder="ភ្នំពេញ" value="${addr?.city || ''}">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">លេខកូដប្រៃសណីយ៍</label>
+                        <input id="swal-postal" class="w-full px-5 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent rounded-2xl text-sm font-bold ${isDark ? 'text-white' : 'text-gray-900'} focus:border-indigo-500 transition-all" placeholder="12000" value="${addr?.postalCode || ''}">
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 mt-4 px-1">
+                    <input type="checkbox" id="swal-default" ${addr?.isDefault ? 'checked' : ''} class="w-6 h-6 rounded-lg border-2 border-gray-100 dark:border-gray-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer bg-transparent">
+                    <label for="swal-default" class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest cursor-pointer select-none">កំណត់ជាអាសយដ្ឋានចម្បង</label>
+                </div>
+            </div>
+        `,
+            background: isDark ? '#111827' : '#ffffff',
+            showCancelButton: true,
+            confirmButtonText: isEdit ? 'រក្សាទុក' : 'បន្ថែមថ្មី',
+            cancelButtonText: 'បោះបង់',
+            confirmButtonColor: '#4f46e5',
+            cancelButtonColor: '#ff4b5c',
+            customClass: {
+                popup: 'rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-3xl',
+                confirmButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest px-10 py-4 m-2',
+                cancelButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest px-10 py-4 m-2'
+            },
+            preConfirm: () => {
+                const data = {
+                    type: document.getElementById('swal-type').value,
+                    fullName: document.getElementById('swal-fullName').value,
+                    phone: document.getElementById('swal-phone').value,
+                    addressLine1: document.getElementById('swal-addr1').value,
+                    city: document.getElementById('swal-city').value,
+                    postalCode: document.getElementById('swal-postal').value,
+                    isDefault: document.getElementById('swal-default').checked
+                };
+                if (!data.fullName || !data.phone || !data.addressLine1 || !data.city || !data.postalCode) {
+                    Swal.showValidationMessage('សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់');
+                    return false;
+                }
+                return data;
+            }
+        });
+
+        if (formValues) {
+            try {
+                const url = isEdit ? `/addresses/update/${addr.id}` : '/addresses/add';
+                const res = await axios.post(url, formValues);
+                if (res.data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ជោគជ័យ',
+                        text: 'អាសយដ្ឋានត្រូវបានរក្សាទុក',
+                        background: isDark ? '#111827' : '#ffffff',
+                        confirmButtonColor: '#10b981',
+                        customClass: { popup: 'rounded-3xl', confirmButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest' }
+                    }).then(() => location.reload());
+                }
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'បរាជ័យ',
+                    text: err.response?.data?.message || 'មានបញ្ហាបច្ចេកទេស',
+                    background: isDark ? '#111827' : '#ffffff',
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        }
+    }
+
+    async function deleteAddress(id) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const result = await Swal.fire({
+            title: '<span class="text-xl font-black uppercase tracking-tight">លុបទីតាំងនេះ?</span>',
+            text: 'ទីតាំងនេះនឹងត្រូវបានលុបចេញពីប្រព័ន្ធដឹកជញ្ជូនរបស់អ្នកជារៀងរហូត។',
+            icon: 'warning',
+            background: isDark ? '#111827' : '#ffffff',
+            showCancelButton: true,
+            confirmButtonText: 'យល់ព្រមលុប',
+            cancelButtonText: 'បោះបង់',
+            confirmButtonColor: '#f43f5e',
+            cancelButtonColor: '#4b5563',
+            customClass: {
+                popup: 'rounded-[32px] border border-gray-100 dark:border-gray-800',
+                confirmButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest px-8 py-4',
+                cancelButton: 'rounded-xl font-black uppercase text-[10px] tracking-widest px-8 py-4'
+            }
+        });
+
+        if (result.isConfirmed) {
+            try {
+                const res = await axios.post(`/addresses/delete/${id}`);
+                if (res.data.success) {
+                    location.reload();
+                }
+            } catch (err) {
+                Swal.fire('បរាជ័យ', 'មិនអាចលុបទីតាំងបានទេ', 'error');
+            }
+        }
+    }
+
+    async function setDefault(id) {
+        try {
+            const res = await axios.post(`/addresses/set-default/${id}`);
+            if (res.data.success) {
+                location.reload();
+            }
+        } catch (err) {
+            Swal.fire('បរាជ័យ', 'មិនអាចកំណត់ជាទីតាំងចម្បងបានទេ', 'error');
+        }
+    }
+</script>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="km">
+<%- include('./global/head') %>
+
+    <body class="bg-white dark:bg-gray-950 font-sans transition-colors duration-300">
+        <!-- Clean Minimalist Header for Auth -->
+        <header
+            class="fixed top-0 left-0 right-0 h-20 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800 z-50">
+            <div class="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
+                <a href="/" class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-orange-500 to-rose-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                        <i class="fas fa-certificate text-white"></i>
+                    </div>
+                    <h1
+                        class="text-xl font-black text-gray-900 dark:text-white tracking-tighter italic leading-none uppercase">
+                        LazMarket</h1>
+                </a>
+                <div class="flex items-center gap-8">
+                    <a href="/shop"
+                        class="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-orange-600 transition-colors hidden sm:block">Back
+                        to Shop</a>
+                    <a href="/support"
+                        class="text-[10px] font-black text-gray-400 uppercase tracking-widest hover:text-orange-600 transition-colors">Help
+                        Center</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Auth Content Container -->
+        <main class="min-h-screen flex items-center justify-center p-6 pt-32 pb-12">
+            <div class="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <%- body %>
+            </div>
+        </main>
+
+        <!-- Simple Footer -->
+        <footer class="py-8 text-center border-t border-gray-50 dark:border-gray-900">
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">© LazMarket Authentication
+                Gateway. Secure Encrypted Session.</p>
+        </footer>
+
+        <style>
+            .animate-in {
+                animation: animateIn 0.5s ease-out forwards;
+            }
+
+            @keyframes animateIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        </style>
+    </body>
+
+</html>
